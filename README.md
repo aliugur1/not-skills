@@ -1,6 +1,6 @@
 # ders-skills — dersi kaydet, yazıya dök, defter yap
 
-Online ders, eğitim, webinar veya toplantı sırasında **bilgisayardan çıkan sesi ve ekranı kaydeden**, konuşmayı **yerelde Whisper ile yazıya döken** ve **ekran görüntülü, zaman damgalı ders notu** ile **kareli defter görünümlü PDF** çıkaran [Claude Code](https://claude.com/claude-code) skill'leri. Türkçe dersler için yazıldı.
+Online ders, eğitim, webinar veya toplantı sırasında **bilgisayardan çıkan sesi ve ekranı kaydeden**, konuşmayı **yerelde Whisper ile yazıya döken** ve **ekran görüntülü, zaman damgalı ders notu** ile **kareli defter görünümlü PDF** çıkaran [Claude Code](https://claude.com/claude-code) skill'leri; not çıkarma Codex, Gemini ve yerel Ollama modelleriyle de yapılabilir. Türkçe dersler için yazıldı.
 
 > **English:** Claude Code skills that record a lecture or meeting (system audio + screen), transcribe it locally with faster-whisper, and turn it into detailed, timestamped notes and a handwritten-style study PDF. Written for Turkish; Linux only.
 
@@ -56,6 +56,24 @@ Claude olmadan da kayıt ve döküm alabilirsin:
 ```
 
 Çıktılar `~/dersler/<tarih>-<ad>/` altındadır.
+
+## Diğer yapay zekâlar
+
+Kayıt ve döküm hiçbir yapay zekâ aracına bağlı değildir. Notu istediğinle çıkarabilirsin:
+
+```bash
+cd ~/.claude/skills/ders-kayit/scripts
+./not.py ~/dersler/2026-01-01-ders --ai claude     # varsayılan
+./not.py ~/dersler/2026-01-01-ders --ai codex
+./not.py ~/dersler/2026-01-01-ders --ai gemini
+./not.py ~/dersler/2026-01-01-ders --ai ollama --model <model-adi>   # tamamen yerel
+```
+
+Önce ilgili aracın kurulu ve giriş yapılmış olması gerekir. Sonuç `not-<araç>.md` dosyasına yazılır.
+
+- `not.py` yalnızca döküm metnini işler: ekran görüntülerine bakmaz ve internet araştırması istemez. Bunlar için skill'i bir ajan içinde kullan.
+- `claude`, `codex` ve `gemini` döküm metnini ilgili şirkete gönderir. `ollama` bilgisayarında kalır, ancak küçük modeller Türkçede hata yapabilir ve ayrıntı uydurabilir.
+- `install.sh`, Codex veya Gemini CLI kuruluysa skill'leri `~/.agents/skills` altına da bağlar. Skill'ler ajan içinde yalnızca Claude Code ile denendi.
 
 ## Gereksinimler
 

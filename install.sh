@@ -20,6 +20,12 @@ copy_skill() {
     mkdir -p "$CLAUDE_CONFIG_DIR/skills"
     ln -sfn "$target/$1" "$CLAUDE_CONFIG_DIR/skills/$1"
   fi
+  # ~/.agents/skills is the shared skill folder of Codex, Gemini CLI and others
+  if [ -d "$HOME/.agents" ] || command -v codex >/dev/null || command -v gemini >/dev/null; then
+    mkdir -p "$HOME/.agents/skills"
+    [ -e "$HOME/.agents/skills/$1" ] && [ ! -L "$HOME/.agents/skills/$1" ] ||
+      ln -sfn "$target/$1" "$HOME/.agents/skills/$1"
+  fi
 }
 
 install_python_libs() {
