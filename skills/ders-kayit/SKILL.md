@@ -1,0 +1,58 @@
+---
+name: ders-kayit
+description: Bilgisayarda çalan her konuşmayı (online ders, eğitim, webinar, toplantı, video, podcast) kaydeder veya hazır ses/video dosyasını alır, yerelde yazıya döker, ekran görüntüleri toplar ve önemli yerleri işaretli zaman damgalı ayrıntılı Markdown not çıkarır, konuyu internetten araştırıp ayrı dosyada verir; istenirse sınav defteri PDF'i, soru kartları veya Obsidian notu üretir. "dersi kaydet", "toplantıyı not al", "ders başlıyor", "ekran görüntüsü al", "bu videodan not çıkar", "ders kaydını yazıya dök", "hocanın anlattıklarını not al" dendiğinde kullan. Yalnızca slayt/PDF/fotoğraftan not için ders-defteri kullanılır.
+---
+
+# Kayıt → döküm → not
+
+Betikler: `~/.claude/skills/ders-kayit/scripts/`. Her oturum: `~/dersler/<tarih>-<ad>/`.
+
+## 1. Kayıt (canlı)
+- İlk kullanımda bir kez hatırlat: kayıt için konuşanın / kurumun izni gerekir; toplantıda katılımcılar bilmeli.
+- Ekran kaydı **varsayılan açık** ve tüm ekranı alır: mesaj, şifre, özel pencereleri kapatmasını başlamadan söyle. İstemezse `--ekransiz`.
+- `scripts/kaydet.sh <ad> [--ekransiz]` arka planda başlat (ya da kullanıcı `! ~/.claude/skills/ders-kayit/scripts/kaydet.sh <ad>`). Bitince görevi durdur / Ctrl+C.
+- Yalnızca hoparlörden çıkan ses; mikrofon (kullanıcının kendi sesi) kaydedilmez. Toplantıda bunu söyle.
+- 45. saniyede ses yoksa `UYARI` yazar ve bildirim gönderir; ilk dakikada çıktıyı kontrol et. Mola sonrası yeniden başlatılırsa her parça ayrı `kayit-*.wav`.
+- "Şunu çek / ekran görüntüsü al": `scripts/cek.sh [etiket]`.
+
+## 2. Hazır dosya
+Ses veya video verilirse kayıt atlanır. Video ise: `scripts/kareler.sh <video> <klasor>/kareler`.
+
+## 3. Yazıya dök
+`scripts/dok.py <dosya...> [--dil en]` (tüm parçaları birlikte ver) → her dosyanın yanına `.dokum.txt`, satırlar `[ss:dd:sn] metin`.
+
+## 4. Not (`not.md`, Türkçe)
+Dökümün tamamını atlamadan oku. Görüntülere Read ile bak: `kare-NNNNN.jpg` kayıt başından NNNNN × 10 saniye sonrası. Slayt / tahta / kod içerenleri ilgili yere göm (`![](kareler-.../kare-00012.jpg)`), terimlerin doğru yazımını oradan, kullanıcının verdiği slayttan veya konudan al. İlgisiz görüntüleri (sohbet, bildirim, başka pencere) nota koyma ve içeriğini aktarma.
+
+**Ayrıntılı yaz** (kullanıcı kısa isterse hariç): not, kaydı izlemeden konuyu çalışmaya yetmeli. Anlatılan her konu, tanım, örnek, adım, sayı, kod, soru-cevap ve hocanın uyarısı notta yer alsın; konu başlıklarını tek cümleyle geçiştirme. Yalnızca selamlaşma, reklam ve tekrar dolgusu atlanır. Uzun kayıtta dökümü bölüm bölüm işle, sonlara doğru kısalma.
+
+- Başlık, tarih, süre, 3-5 satır özet
+- **Önemli yerler**: zaman damgalı, neden önemli. Vurgu ("sınavda çıkar", "dikkat", "unutmayın", tekrar), tanım, formül, tarih, duyuru
+- **Konu konu**: her başlıkta zaman aralığı; açıklama, örnekler ve kod tam olarak
+- Türe göre:
+  - ders / eğitim: ödevler, **Kendini sına** (5-10 soru, cevaplar en altta)
+  - toplantı: **Kararlar**, **Yapılacaklar** (kim, ne, ne zaman; söylenmediyse "belirtilmedi")
+  - video / podcast: ana fikirler, uygulanabilir maddeler
+- **Anlaşılmayan yerler**: bozuk görünen ad, sayı, terim; tahmin olduğunu belirt. Dökümde ve görüntüde olmayanı ekleme.
+
+## 5. İnternet araştırması (`arastirma.md`, ayrı dosya)
+Not yazıldıktan sonra yapılır. Derste geçen ana kavramları, belirsiz kalan terim / ad / sayıları ve güncelliği şüpheli bilgileri web'de ara (WebSearch; sayfa okumak gerekirse WebFetch ya da `web-fetch` ajanı). Resmi doküman ve birincil kaynakları tercih et.
+- Sorgulara yalnızca konu terimleri girer; toplantıdaki kişi, şirket, proje adı, mesaj veya ekran içeriği gönderilmez. Toplantı kaydında aramadan önce neyin aranacağını göster ve onay al.
+- `not.md` yalnızca kayıtta söylenen ve görünenleri içerir. İnternetten gelen her şey `arastirma.md`'ye yazılır; `not.md` sonuna ona bağlantı koy.
+- Her konu için: **Derste ne dendi** (zaman damgası) / **Kaynak ne diyor** (bağlantı, erişim tarihi) / uyuşuyor mu. Çelişki varsa en üstte listele; kimin haklı olduğundan emin değilsen öyle yaz.
+- Ek bilgi, örnek ve öğrenme kaynakları ayrı bir "Derste yoktu" başlığında. Açılıp okunmayan kaynağı gösterme; doğrulanamayanı "doğrulanamadı" yaz.
+
+## 6. İstenirse (başka skill'ler)
+Skill tool tanımazsa `~/.claude/skills/<ad>/SKILL.md` dosyasını oku.
+- Sınav defteri PDF'i → `ders-defteri` (girdi: not.md, görüntüler, slaytlar)
+- Konuyu öğretmesi / soru cevap → `teach`
+- Sunum → `slides`
+- Rapor veya ödev metni → `dogal-akademik`
+- Obsidian kasasına → `obsidian` skill'leri
+- Soru kartı: `kartlar.csv` (`soru;cevap`), Anki içe aktarır
+- Takvim, görev (ClickUp, Gmail): yalnızca kullanıcı isterse, önce göster ve onay al
+
+## 7. Rapor
+Dosya yolları (`not.md`, `arastirma.md`), en önemli 3-5 madde, derste söylenenle kaynakların çeliştiği yerler, neyin kontrol edilmediği.
+
+Kütüphaneler `.venv` içinde; eksik veya bozuksa depodaki `install.sh` yeniden çalıştırılır.

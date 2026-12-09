@@ -1,0 +1,49 @@
+"""Build notebook: python3 build.py [c|java|verilog|python|plain] [out.pdf]
+Joins head.html + p1.html, p2.html, ... + closing tags; highlights <pre class="kod" data-t="Title">raw code</pre>;
+writes notlar.html and prints it to PDF with headless Chrome. Run inside the project folder."""
+import re, html, glob, subprocess, sys, os
+LANG = sys.argv[1] if len(sys.argv) > 1 else 'plain'
+OUT = sys.argv[2] if len(sys.argv) > 2 else 'Defter.pdf'
+KWS = {
+ 'c': 'typedef|struct|int|char|void|float|double|return|if|else|for|while|do|switch|case|default|break|continue|NULL|sizeof|malloc|realloc|free|const|unsigned|long',
+ 'java': 'class|interface|enum|extends|implements|public|private|protected|static|final|abstract|void|int|double|char|boolean|String|new|return|if|else|for|while|switch|case|default|break|try|catch|finally|throw|throws|this|super|instanceof|import|package|null|true|false',
+ 'verilog': 'module|endmodule|input|output|inout|wire|reg|assign|always|initial|begin|end|case|endcase|default|posedge|negedge|parameter|integer|if|else|for|while|task|endtask|function|endfunction',
+ 'python': 'def|class|return|if|elif|else|for|while|in|import|from|as|with|try|except|finally|lambda|None|True|False|and|or|not',
+ 'plain': 'if|else|for|while|do|return|then|and|or|not',
+}
+KW = r'\b(%s)\b' % KWS.get(LANG, KWS['plain'])
+CMT = r'#[^\n]*' if LANG == 'python' else r'//[^\n]*'
+
+def hl(src, title):
+    toks = []
+    h = html.escape(src.strip('\n'), quote=False)
+    def keep(cls):
+        def f(m):
+            toks.append('<span class="%s">%s</span>' % (cls, m.group(0)))
+            # placeholder uses letters, never digits: the number regex below would corrupt digit placeholders
+            return '\x00' + ''.join(chr(97 + int(d)) for d in str(len(toks) - 1)) + '\x01'
+        return f
+    h = re.sub(CMT, keep('c'), h)
+    h = re.sub(r'/\*.*?\*/', keep('c'), h, flags=re.S)
+    h = re.sub(r'"[^"\n]*"', keep('t'), h)
+    if LANG == 'c': h = re.sub(r'^(#\w+)', r'<span class="k">\1</span>', h, flags=re.M)
+    h = re.sub(KW, r'<span class="k">\1</span>', h)
+    if LANG != 'plain': h = re.sub(r'(?<![\w"#&;])(\d+(\.\d+)?)\b', r'<span class="n">\1</span>', h)
+    h = re.sub(r'\x00([a-j]+)\x01', lambda m: toks[int(''.join(str(ord(c) - 97) for c in m.group(1)))], h)
+    return '<pre class="kod">' + ('<span class="ba">%s</span>' % title if title else '') + h + '</pre>'
+
+parts = sorted(glob.glob('p[0-9]*.html'), key=lambda f: int(re.findall(r'\d+', f)[0]))
+s = open('head.html', encoding='utf8').read() + ''.join(open(p, encoding='utf8').read() for p in parts) + '\n</main></body></html>\n'
+s = re.sub(r'<pre class="kod"(?: data-t="([^"]*)")?>(.*?)</pre>', lambda m: hl(m.group(2), m.group(1)), s, flags=re.S)
+open('notlar.html', 'w', encoding='utf8').write(s)
+subprocess.run(['google-chrome', '--headless=new', '--no-sandbox', '--disable-gpu', '--no-pdf-header-footer',
+                '--print-to-pdf=' + OUT, 'file://' + os.path.abspath('notlar.html')], check=True, capture_output=True)
+def missing_images(page):
+    return [src for src in re.findall(r'<img[^>]*\ssrc="([^"]+)"', page)
+            if not src.startswith(('data:', 'http')) and not os.path.exists(src)]
+
+
+print('parts:', parts, '| pdf:', OUT)
+print('kayip gorsel:', missing_images(s) or 0)
+print(subprocess.run(['pdfinfo', OUT], capture_output=True, text=True).stdout.split('Pages:')[1].split('\n')[0].strip(), 'pages;',
+      'TODO|FIXME:', len(re.findall('TODO|FIXME', s)), '| stray placeholders:', s.count('\x00'))
