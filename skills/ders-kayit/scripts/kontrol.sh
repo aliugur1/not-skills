@@ -24,6 +24,8 @@ check "uyku engelleme (systemd-inhibit)" required command -v systemd-inhibit
 check "tek kayit kilidi (flock)" required command -v flock
 check "ffmpeg" required command -v ffmpeg
 check "ekran goruntusu (X11)" optional test "${XDG_SESSION_TYPE:-}" = x11
+check "aktif pencere (xprop, --pencere)" optional command -v xprop
+check "bildirim (notify-send)" optional command -v notify-send
 echo "Yaziya dokme"
 check "python ortami (install.sh)" required test -x "$here/../.venv/bin/python"
 check "faster-whisper" required "$here/../.venv/bin/python" -c "import faster_whisper"

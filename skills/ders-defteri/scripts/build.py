@@ -20,8 +20,8 @@ def hl(src, title):
     def keep(cls):
         def f(m):
             toks.append('<span class="%s">%s</span>' % (cls, m.group(0)))
-            # placeholder uses letters, never digits: the number regex below would corrupt digit placeholders
-            return '\x00' + ''.join(chr(97 + int(d)) for d in str(len(toks) - 1)) + '\x01'
+            # placeholder uses capital letters A-J, never digits or lower case: the number and keyword regexes below would corrupt them
+            return '\x00' + ''.join(chr(65 + int(d)) for d in str(len(toks) - 1)) + '\x01'
         return f
     h = re.sub(CMT, keep('c'), h)
     h = re.sub(r'/\*.*?\*/', keep('c'), h, flags=re.S)
@@ -29,7 +29,7 @@ def hl(src, title):
     if LANG == 'c': h = re.sub(r'^(#\w+)', r'<span class="k">\1</span>', h, flags=re.M)
     h = re.sub(KW, r'<span class="k">\1</span>', h)
     if LANG != 'plain': h = re.sub(r'(?<![\w"#&;])(\d+(\.\d+)?)\b', r'<span class="n">\1</span>', h)
-    h = re.sub(r'\x00([a-j]+)\x01', lambda m: toks[int(''.join(str(ord(c) - 97) for c in m.group(1)))], h)
+    h = re.sub(r'\x00([A-J]+)\x01', lambda m: toks[int(''.join(str(ord(c) - 65) for c in m.group(1)))], h)
     return '<pre class="kod">' + ('<span class="ba">%s</span>' % title if title else '') + h + '</pre>'
 
 parts = sorted(glob.glob('p[0-9]*.html'), key=lambda f: int(re.findall(r'\d+', f)[0]))
@@ -48,5 +48,5 @@ def missing_images(page):
 
 print('parts:', parts, '| pdf:', OUT)
 print('kayip gorsel:', missing_images(s) or 0)
-print(subprocess.run(['pdfinfo', OUT], capture_output=True, text=True).stdout.split('Pages:')[1].split('\n')[0].strip(), 'pages;',
+print((subprocess.run(['pdfinfo', OUT], capture_output=True, text=True).stdout.split('Pages:')[1].split('\n')[0].strip() if shutil.which('pdfinfo') else '? (pdfinfo yok)'), 'pages;',
       'TODO|FIXME:', len(re.findall('TODO|FIXME', s)), '| stray placeholders:', s.count('\x00'))
