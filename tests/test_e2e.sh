@@ -14,7 +14,7 @@ fi
 
 repo=$(cd "$(dirname "$0")/.." && pwd)
 tmp=$(mktemp -d)
-pipewire_pid= wireplumber_pid= recorder_pid=
+pipewire_pid='' wireplumber_pid='' recorder_pid=''
 
 cleanup() {
   local status=$?

@@ -14,7 +14,7 @@ Betikler: `~/.claude/skills/ders-kayit/scripts/`. Her oturum: `~/dersler/<tarih>
 - Dersin süresi belliyse `--sure <dakika>` ver (biraz payla): süre dolunca kayıt kendiliğinden durur, sonraki videolar kayda girmez.
 - Yalnızca hoparlörden çıkan ses; mikrofon (kullanıcının kendi sesi) kaydedilmez. Toplantıda bunu söyle.
 - 45. saniyede ses yoksa `UYARI` yazar ve bildirim gönderir; ilk dakikada çıktıyı kontrol et. Mola sonrası yeniden başlatılırsa her parça ayrı `kayit-*.wav`.
-- "Şunu çek / ekran görüntüsü al": `scripts/cek.sh [etiket]`.
+- "Şunu çek / ekran görüntüsü al": `scripts/cek.sh [etiket]`. Wayland'da `grim`, `spectacle` veya `gnome-screenshot` gerekir (`scripts/ekran-yakala.sh`); yoksa kullanıcıya söyle, kayıt yalnızca sesle sürer.
 - "Burayı işaretle / önemli": `scripts/isaretle.sh [not]`. Dökümde o ana `ISARET` satırı olarak girer.
 - Terminalsiz kullanım: `scripts/ac-kapat.sh <ad>` (bir kez başlatır, tekrar çağrılınca durdurur). `scripts/kisayol.sh` GNOME'a Super+Shift+K (başlat/durdur) ve Super+Shift+I (işaretle) ekler; masaüstü ayarını değiştirdiği için yalnızca kullanıcı isterse çalıştır.
 

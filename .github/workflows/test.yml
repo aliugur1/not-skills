@@ -11,6 +11,10 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y ffmpeg poppler-utils
       - name: Shell syntax
         run: for f in install.sh tests/*.sh skills/*/scripts/*.sh; do bash -n "$f"; done
+      - name: ShellCheck
+        run: sudo apt-get install -y shellcheck && shellcheck -S warning -x install.sh tests/*.sh skills/*/scripts/*.sh
+      - name: Ruff
+        run: pipx run ruff==0.16.* check .
       - name: Python tests
         run: python3 -m unittest discover -s tests -v
       - name: Stopping a recording
@@ -19,6 +23,8 @@ jobs:
         run: tests/test_kisayol.sh
       - name: Transcription starts after stopping
         run: tests/test_bitir.sh
+      - name: Wayland screenshot tool
+        run: tests/test_wayland.sh
       - name: Window-only capture
         run: tests/test_pencere.sh
       - name: Render and inspect a notebook PDF

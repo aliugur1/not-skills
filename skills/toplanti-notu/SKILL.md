@@ -5,7 +5,7 @@ description: Zoom, Microsoft Teams, Google Meet veya başka bir görüşmeyi (bo
 
 # Toplantı notu
 
-Betikler `ders-kayit` skill'indedir: `~/.claude/skills/ders-kayit/scripts/`. İsteğe bağlı bir özelliktir: yalnızca kullanıcı istediğinde kayıt başlat.
+Betikler `ders-kayit` skill'indedir: `~/.claude/skills/ders-kayit/scripts/`. `install.sh` ikisini birlikte kurar; yalnızca bu klasörü kopyalarsan betikler bulunamaz. İsteğe bağlı bir özelliktir: yalnızca kullanıcı istediğinde kayıt başlat.
 
 ## Başlamadan
 - **İzin şart:** katılımcılara kaydedildiğini söylemesi gerektiğini her seferinde hatırlat.

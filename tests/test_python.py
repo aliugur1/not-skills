@@ -212,5 +212,71 @@ class WeeklyTest(Folder):
         )
 
 
+class OllamaMergeTest(unittest.TestCase):
+    def run_ollama(self, prompt, transcript_chars, replies):
+        calls = []
+
+        def fake(_model, text):
+            calls.append(text)
+            return replies.pop(0)
+
+        original, notes.ollama_generate = notes.ollama_generate, fake
+        self.addCleanup(setattr, notes, "ollama_generate", original)
+        transcript = "\n".join("[00:00:00] " + "x" * 99 for _ in range(transcript_chars // 100))
+        return notes.ask_ollama(prompt, transcript, "m"), calls
+
+    def test_notes_of_several_chunks_are_merged_by_a_second_pass(self):
+        prompt = notes.build_prompt("ders", "tr")
+        answer, calls = self.run_ollama(prompt, 30000, ["a", "b", "c", "merged"])
+        self.assertEqual(answer, "merged")
+        self.assertTrue(calls[-1].startswith(notes.MERGE_PROMPT))
+        self.assertIn("a\n\n---\n\nb\n\n---\n\nc", calls[-1])
+
+    def test_flashcards_are_only_joined(self):
+        prompt = notes.build_prompt("kart", "tr")
+        answer, calls = self.run_ollama(prompt, 30000, ["q1;a1", "q2;a2", "q3;a3"])
+        self.assertEqual(len(calls), 3)
+        self.assertEqual(answer, "q1;a1\n\n---\n\nq2;a2\n\n---\n\nq3;a3")
+
+    def test_short_transcript_needs_no_merge(self):
+        answer, calls = self.run_ollama(notes.build_prompt("ders", "tr"), 1000, ["only"])
+        self.assertEqual((answer, len(calls)), ("only", 1))
+
+
+class CpuRetryTest(Folder):
+    def test_retry_skips_files_that_are_already_done(self):
+        first, second = self.write("kayit-1.wav"), self.write("kayit-2.wav")
+        loaded, transcribed = [], []
+        original = dok.load_model, dok.transcribe
+        dok.load_model = lambda name, device, compute: loaded.append((name, device)) or "model"
+        dok.transcribe = lambda model, path, language: transcribed.append(path) or path
+        self.addCleanup(lambda: (setattr(dok, "load_model", original[0]), setattr(dok, "transcribe", original[1])))
+        done = {first}
+        dok.transcribe_all([first, second], "tr", "cpu", "int8", "small", done)
+        self.assertEqual(loaded, [("small", "cpu")])
+        self.assertEqual(transcribed, [second])
+        self.assertEqual(done, {first, second})
+
+
+class NotebookBuildTest(unittest.TestCase):
+    def test_code_is_highlighted_and_placeholders_never_leak(self):
+        spec = importlib.util.spec_from_file_location(
+            "build_script", SCRIPTS.parent.parent / "ders-defteri/scripts/build.py"
+        )
+        source = Path(spec.origin).read_text(encoding="utf-8").split("parts = sorted", 1)[0]
+        namespace = {}
+        sys_argv, sys.argv = sys.argv, ["build.py", "python"]
+        try:
+            exec(compile(source, "build.py", "exec"), namespace)  # noqa: S102
+        finally:
+            sys.argv = sys_argv
+        out = namespace["hl"]('def f(x):\n    return "a<b" + 12  # not', "Ornek")
+        self.assertIn('<span class="k">def</span>', out)
+        self.assertIn('<span class="t">"a&lt;b"</span>', out)
+        self.assertIn('<span class="n">12</span>', out)
+        self.assertIn('<span class="c"># not</span>', out)
+        self.assertNotIn("\x00", out)
+
+
 if __name__ == "__main__":
     unittest.main()
