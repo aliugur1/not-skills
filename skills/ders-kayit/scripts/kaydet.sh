@@ -23,7 +23,7 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
-root="$HOME/dersler"
+root="${DERS_KAYIT_ROOT:-$HOME/dersler}"
 mkdir -p "$root"
 command -v flock >/dev/null || { echo "flock gerekli (util-linux)." >&2; exit 1; }
 # Hold the lock until cleanup finishes. Long-running child processes close fd 9.
