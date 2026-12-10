@@ -28,3 +28,14 @@ sleep 2
 [ ! -f "$state" ] || fail "durdurulan kayit hala aktif gorunuyor"
 ! pgrep -f "$tmp/bin/pw-record" >/dev/null || fail "kayit araci hala calisiyor"
 echo "ok: kisayolla basla, isaretle, durdur"
+
+# a custom root must be honoured by start, mark and stop alike
+export DERS_KAYIT_ROOT="$tmp/baska"
+timeout 20 "$scripts/ac-kapat.sh" test >/dev/null
+sleep 2
+"$scripts/isaretle.sh" "baska klasor" >/dev/null || fail "ozel klasorde isaret kabul edilmedi"
+grep -q "baska klasor" "$tmp"/baska/*-test/isaretler-*.txt || fail "isaret ozel klasore yazilmadi"
+timeout 20 "$scripts/ac-kapat.sh" >/dev/null
+sleep 2
+[ ! -f "$tmp/baska/.aktif" ] || fail "ozel klasorde kayit durmadi"
+echo "ok: DERS_KAYIT_ROOT tum betiklerde gecerli"

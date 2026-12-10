@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Search every lesson and meeting. Usage: ara.py <words...>"""
+import os
 import sys
 from pathlib import Path
 
-ROOT = Path.home() / "dersler"
+ROOT = Path(os.environ.get("DERS_KAYIT_ROOT") or Path.home() / "dersler")
 
 
 def fold(text):
