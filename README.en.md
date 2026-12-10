@@ -46,4 +46,8 @@ Get permission before recording anyone, and tell meeting participants. Do not sh
 ## Contributing
 Pull requests welcome; run `python3 -m unittest discover -s tests` and every `tests/test_*.sh` (`kaydet`, `kisayol`, `bitir`, `pencere`) first. Never attach recordings or other people's content to issues or PRs.
 
+Run `bash tests/test_pdf.sh` with Chrome or Chromium and Poppler to check that a sample notebook renders as one page and that its text and code are present.
+
+To test real recording and transcription, start the **test** workflow manually in GitHub Actions or run `bash tests/test_e2e.sh` locally with PipeWire, WirePlumber, `dbus-run-session`, FFmpeg with Flite, and the installed Whisper environment. The test records synthetic speech in a private PipeWire session and checks that Whisper transcribes the expected words. It downloads the model on the first run if needed.
+
 MIT

@@ -1,5 +1,5 @@
 name: test
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
@@ -7,8 +7,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install FFmpeg for the video test
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Install video and PDF test dependencies
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg poppler-utils
       - name: Shell syntax
         run: for f in install.sh tests/*.sh skills/*/scripts/*.sh; do bash -n "$f"; done
       - name: Python tests
@@ -21,3 +21,22 @@ jobs:
         run: tests/test_bitir.sh
       - name: Window-only capture
         run: tests/test_pencere.sh
+      - name: Render and inspect a notebook PDF
+        run: bash tests/test_pdf.sh
+  audio-e2e:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install audio and transcription dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y dbus-daemon ffmpeg pipewire pipewire-bin wireplumber
+          python -m venv "$RUNNER_TEMP/not-skills-whisper"
+          "$RUNNER_TEMP/not-skills-whisper/bin/python" -m pip install -r skills/ders-kayit/requirements.txt
+      - name: Record and transcribe synthetic speech
+        run: bash tests/test_e2e.sh "$RUNNER_TEMP/not-skills-whisper"

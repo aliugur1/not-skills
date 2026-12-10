@@ -170,9 +170,18 @@ tests/test_kaydet.sh
 tests/test_kisayol.sh
 tests/test_bitir.sh
 tests/test_pencere.sh
+bash tests/test_pdf.sh
 ```
 
-Testler model indirmez ve ses kaydetmez.
+Yukarıdaki hızlı testler model indirmez ve ses kaydetmez. PDF testi Chrome veya Chromium ve Poppler kullanarak tek sayfalık bir defterin sayfa sayısını ve metnini doğrular.
+
+Gerçek ses ve döküm akışını sınamak için GitHub Actions'ta **test** iş akışını **Run workflow** ile başlat. Yerelde PipeWire, WirePlumber, `dbus-run-session` ve Flite destekli FFmpeg kuruluysa şu komutu kullan:
+
+```bash
+bash tests/test_e2e.sh
+```
+
+Test, ayrı bir PipeWire oturumunda sentetik konuşma kaydeder ve otomatik dökümde beklenen kelimeleri arar. Varsayılan kurulumdaki Whisper ortamını kullanır. Başka bir sanal ortamı komuta argüman olarak verebilirsin. Model önbellekte yoksa ilk çalıştırmada indirilir.
 
 ## Katkı
 
