@@ -17,3 +17,5 @@ jobs:
         run: tests/test_kisayol.sh
       - name: Transcription starts after stopping
         run: tests/test_bitir.sh
+      - name: Window-only capture
+        run: tests/test_pencere.sh

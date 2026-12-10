@@ -27,7 +27,7 @@ Online ders, eğitim, webinar veya toplantı sırasında **bilgisayardan çıkan
 
 | Kısayol | Ne yapar |
 |---|---|
-| `Super+Shift+K` | Kaydı başlatır, tekrar basınca durdurur (terminal gerekmez) |
+| `Super+Shift+K` | Kaydı başlatır, tekrar basınca durdurur. Görüntü yalnızca o an öndeki pencereden alınır |
 | `Super+Shift+I` | O anı "önemli" diye işaretler; notta en başta çıkar |
 
 GNOME dışındaki masaüstlerinde `ac-kapat.sh` ve `isaretle.sh` betiklerini kendi kısayoluna bağla.
@@ -56,7 +56,7 @@ Mikrofonla odayı dinlemez, toplantıya bot sokmaz. PipeWire'ın hoparlör çık
 - Kayıt süreci zorla kapansa bile o ana kadarki ses okunabilir.
 - Ders boyunca bilgisayarın uykuya geçmesi engellenir.
 - 45. saniyede ses yoksa uyarı verir; boş kaydı ders bitince fark etmezsin.
-- Ekran 10 saniyede bir kontrol edilir, görüntü belirgin değiştiyse kaydedilir. **Tüm ekran alınır**; `--ekransiz` ile kapatılır.
+- Ekran 10 saniyede bir kontrol edilir. Varsayılan **tüm ekrandır**; `--pencere` yalnızca öndeki ders penceresini alır (üstü başka pencereyle kapalı olsa da), `--ekransiz` kapatır. Simge durumuna küçültülen pencere çekilemez; aynı penceredeki başka sekme çekilir.
 
 ## Toplantı notu (isteğe bağlı)
 
@@ -165,6 +165,7 @@ python3 -m unittest discover -s tests
 tests/test_kaydet.sh
 tests/test_kisayol.sh
 tests/test_bitir.sh
+tests/test_pencere.sh
 ```
 
 Testler model indirmez ve ses kaydetmez.

@@ -9,7 +9,7 @@ Betikler: `~/.claude/skills/ders-kayit/scripts/`. Her oturum: `~/dersler/<tarih>
 
 ## 1. Kayıt (canlı)
 - İlk kullanımda bir kez hatırlat: kayıt için konuşanın / kurumun izni gerekir; toplantıda katılımcılar bilmeli.
-- Ekran kaydı **varsayılan açık** ve tüm ekranı alır: mesaj, şifre, özel pencereleri kapatmasını başlamadan söyle. İstemezse `--ekransiz`.
+- Ekran kaydı **varsayılan açık** ve tüm ekranı alır: mesaj, şifre, özel pencereleri kapatmasını başlamadan söyle. İstemezse `--ekransiz`. `--pencere` yalnızca o an öndeki pencereyi alır; kullanıcı ders sırasında başka işle uğraşacaksa bunu kullan (kısayol bunu kullanır). Ders ayrı bir tarayıcı penceresinde olmalı, küçültülmemeli.
 - `scripts/kaydet.sh <ad> [--ekransiz]` arka planda başlat (ya da kullanıcı `! ~/.claude/skills/ders-kayit/scripts/kaydet.sh <ad>`). Bitince görevi durdur / Ctrl+C.
 - Yalnızca hoparlörden çıkan ses; mikrofon (kullanıcının kendi sesi) kaydedilmez. Toplantıda bunu söyle.
 - 45. saniyede ses yoksa `UYARI` yazar ve bildirim gönderir; ilk dakikada çıktıyı kontrol et. Mola sonrası yeniden başlatılırsa her parça ayrı `kayit-*.wav`.

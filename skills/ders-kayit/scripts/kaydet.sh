@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Records what the speakers play until Ctrl+C.
-# Usage: kaydet.sh <name> [--ekransiz] [--mikrofon] [--dil tr] [--dokme]
+# Usage: kaydet.sh <name> [--ekransiz | --pencere] [--mikrofon] [--dil tr] [--dokme]
 #   --ekransiz  do not save the screen (it is saved on change by default)
+#   --pencere   save only the window that is active now, not the whole screen
 #   --mikrofon  also record your own voice, for meetings (use headphones)
 #   --dil       language spoken, for the transcript written after you stop
 #   --dokme     do not transcribe automatically
@@ -9,10 +10,11 @@ set -euo pipefail
 here=$(dirname "$(readlink -f "$0")")
 name=${1:-ders}
 shift || true
-screen=1 mic=0 auto=1 lang=tr
+screen=1 mic=0 auto=1 lang=tr source=ekran
 while [ $# -gt 0 ]; do
   case $1 in
     --ekransiz) screen=0 ;;
+    --pencere) source=pencere ;;
     --mikrofon) mic=1 ;;
     --dokme) auto=0 ;;
     --dil) lang=${2:?--dil icin dil kodu gerekli}; shift ;;
@@ -39,10 +41,9 @@ warn_if_silent() {
   fi
 }
 
-warn_pid=
 stop_helpers() {
-  [ -z "$warn_pid" ] || kill -TERM "$warn_pid" 2>/dev/null || true
-  kill -INT $(jobs -p) 2>/dev/null || true
+  # TERM, not INT: background jobs of a script ignore INT
+  kill -TERM $(jobs -p) 2>/dev/null || true
   wait 2>/dev/null || true
   rm -f "$state"
   # less than a second of audio is not worth transcribing
@@ -57,13 +58,21 @@ printf '%s\n' "$dir" "$stamp" "$(date +%s)" "$$" > "$state"
 trap stop_helpers EXIT
 echo "Kayit: $out  (bitirmek icin Ctrl+C)"
 warn_if_silent &
-warn_pid=$!
 if [ "$screen" = 1 ] && [ "${XDG_SESSION_TYPE:-}" = wayland ]; then
   echo "UYARI: Wayland'da ekran goruntusu alinamiyor; yalnizca ses kaydediliyor."
   screen=0
 fi
+if [ "$screen" = 1 ] && [ "$source" = pencere ]; then
+  window=$(xprop -root _NET_ACTIVE_WINDOW 2>/dev/null | grep -o '0x[0-9a-f]*' | head -1 || true)
+  if [ -z "$window" ] || [ "$window" = 0x0 ]; then
+    echo "UYARI: aktif pencere bulunamadi; ekran goruntusu alinmiyor."
+    screen=0
+  else
+    source="pencere:$window"
+  fi
+fi
 if [ "$screen" = 1 ]; then
-  "$here/kareler.sh" ekran "$dir/kareler-$stamp" &
+  "$here/kareler.sh" "$source" "$dir/kareler-$stamp" &
 fi
 if [ "$mic" = 1 ]; then
   echo "Mikrofon da kaydediliyor."

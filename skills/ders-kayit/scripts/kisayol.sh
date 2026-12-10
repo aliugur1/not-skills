@@ -28,7 +28,7 @@ if [ "${1:-}" = --kaldir ]; then
   echo "Kisayollar kaldirildi."
   exit
 fi
-bind ders-ac-kapat "Ders kaydi ac/kapat" "<Super><Shift>k" "$here/ac-kapat.sh"
+bind ders-ac-kapat "Ders kaydi ac/kapat" "<Super><Shift>k" "$here/ac-kapat.sh ders --pencere"
 bind ders-isaretle "Ders kaydinda isaretle" "<Super><Shift>i" "$here/isaretle.sh"
 gsettings set $schema custom-keybindings "$(updated_list add)"
 echo "Super+Shift+K: kaydi baslat / durdur"
