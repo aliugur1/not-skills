@@ -8,7 +8,7 @@
 
 Agent skills for [Claude Code](https://claude.com/claude-code) (notes can also be written with Codex, Gemini or a local Ollama model). They record what your computer plays, optionally your screen and microphone, transcribe it **on your own machine** with faster-whisper, and write timestamped notes. No bot joins your call.
 
-**Early version**, Linux only. Skill instructions and script messages are in Turkish.
+**Early version**, Linux only, tested on one machine (longest run: a 65-minute video lesson). Skill instructions and script messages are in Turkish.
 
 ## Features
 - **Lectures and videos:** system audio, screenshots when the picture changes, detailed notes, web research in a separate file, study-notebook PDF
@@ -17,6 +17,8 @@ Agent skills for [Claude Code](https://claude.com/claude-code) (notes can also b
 
 ## Shortcuts
 `kisayol.sh` adds two GNOME shortcuts (`--kaldir` removes them): **Super+Shift+K** starts and stops a recording, **Super+Shift+I** marks the current moment so the notes list it first.
+
+`kaydet.sh <name> --sure 60` stops by itself after 60 minutes, so an autoplayed next video is not recorded. Without it (the shortcut included) recording runs until you stop it.
 
 ## After the recording
 Transcription starts by itself, repeated screenshots are set aside, `ara.py <words>` searches every session, `not.py <dir> --tur kart` makes Anki cards and `not.py --son 7` writes a weekly review.
