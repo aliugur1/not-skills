@@ -67,7 +67,7 @@ def build_prompt(kind, language):
 
 def session_text(session):
     """The notes of a session if there are any, otherwise its transcript."""
-    notes = sorted(session.glob("not*.md"))
+    notes = sorted(session.glob("not*.md"), key=lambda p: p.name != "not.md")  # not.md first
     if notes:
         return notes[0].read_text(encoding="utf-8")
     return "".join(f.read_text(encoding="utf-8") for f in sorted(session.glob("*.dokum.txt")))
@@ -122,14 +122,18 @@ def split_lines(text, limit):
 
 
 def run_cli(command, text):
-    result = subprocess.run(command, input=text, capture_output=True, text=True)
+    try:
+        result = subprocess.run(command, input=text, capture_output=True, text=True)
+    except FileNotFoundError:
+        sys.exit(f"{command[0]} kurulu degil")
     if result.returncode:
         sys.exit(f"{command[0]} hata verdi:\n{result.stderr[-2000:]}")
     return result.stdout
 
 
 def ask_claude(prompt, transcript, model):
-    command = ["claude", "-p", prompt]
+    # no tools: the transcript is untrusted text and must not be able to read files
+    command = ["claude", "-p", prompt, "--tools", ""]
     return run_cli(command + (["--model", model] if model else []), transcript)
 
 
@@ -152,8 +156,11 @@ def ollama_generate(model, text):
         data=json.dumps(body).encode(),
         headers={"Content-Type": "application/json"},
     )
-    with urllib.request.urlopen(request, timeout=1800) as response:
-        return json.load(response)["response"]
+    try:
+        with urllib.request.urlopen(request, timeout=1800) as response:
+            return json.load(response)["response"]
+    except OSError as err:  # URLError is an OSError
+        sys.exit(f"ollama'ya baglanilamadi (calisiyor mu? `ollama serve`): {err}")
 
 
 def ask_ollama(prompt, transcript, model):

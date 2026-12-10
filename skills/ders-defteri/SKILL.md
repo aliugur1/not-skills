@@ -35,7 +35,7 @@ Defter İngilizce, İspanyolca, Almanca, Rusça, Çince veya Japonca istenirse `
 - Her bölüm başında sınavda çıkan kalıbı `.kutu.sinav` ile ver.
 
 ## Tuzaklar (daha önce yaşandı)
-- **Kod renklendirme:** yer tutucuyu rakamla yapma; sayı boyaması yer tutucuyu bozup yorumları/metinleri siler. `build.py` harf tabanlı yer tutucu kullanır; değiştirirsen bu özelliği koru.
+- **Kod renklendirme:** yer tutucuyu rakamla yapma; sayı boyaması yer tutucuyu bozup yorumları/metinleri siler. `build.py` büyük harf tabanlı yer tutucu kullanır (küçük harf `if`/`def` anahtar sözcükleriyle çakışır); değiştirirsen bu özelliği koru.
 - **Kaçış:** `pre.kod` içine ham `<`, `&` yaz; `&lt;` yazarsan çift kaçış olur. Kutu ve tabloda tersi: `&lt;` kullan.
 - **Kaynak dosyalar kayboluyor:** kullanıcı klasörleri taşıyıp temizleyebilir; PDF'i teslim ederken `p*.html`, `notlar.html` ve `fonts/` aynı klasörde dursun. Kaybolursa `scripts/setup.sh` yeniden kurar, içerik `notlar.html`'den düzenlenir.
 - **Boş sayfa:** büyük kod bloğu ve tablolar bölünmediği için sayfa boş kalabilir; yan yana (`yan`) koyma ancak kod kısaysa.

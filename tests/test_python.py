@@ -186,6 +186,11 @@ class WeeklyTest(Folder):
         out = notes.read_recent(self.dir, 7, today=notes.date(2026, 1, 10))
         self.assertEqual(out, "## 2026-01-09-ders\nnew")
 
+    def test_main_notes_win_over_other_ai_notes(self):
+        (self.dir / "not-claude.md").write_text("claude", encoding="utf-8")
+        (self.dir / "not.md").write_text("main", encoding="utf-8")
+        self.assertEqual(notes.session_text(self.dir), "main")
+
 
 if __name__ == "__main__":
     unittest.main()

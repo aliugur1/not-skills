@@ -9,7 +9,7 @@ Betikler: `~/.claude/skills/ders-kayit/scripts/`. Her oturum: `~/dersler/<tarih>
 
 ## 1. Kayıt (canlı)
 - İlk kullanımda bir kez hatırlat: kayıt için konuşanın / kurumun izni gerekir; toplantıda katılımcılar bilmeli.
-- Ekran kaydı **varsayılan açık** ve tüm ekranı alır: mesaj, şifre, özel pencereleri kapatmasını başlamadan söyle. İstemezse `--ekransiz`. `--pencere` yalnızca o an öndeki pencereyi alır; kullanıcı ders sırasında başka işle uğraşacaksa bunu kullan (kısayol bunu kullanır). Ders ayrı bir tarayıcı penceresinde olmalı, küçültülmemeli.
+- Ekran kaydı **varsayılan açık** ve tüm ekranı alır: mesaj, şifre, özel pencereleri kapatmasını başlamadan söyle. İstemezse `--ekransiz`. `--pencere` yalnızca o an öndeki pencereyi alır; kullanıcı ders sırasında başka işle uğraşacaksa bunu kullan, ama kaydı ders penceresi öndeyken kısayolla başlat. Ajan kaydı terminalden başlatırsa öndeki pencere terminalin kendisidir: orada `--pencere` verme, tüm ekran ya da `--ekransiz` seç. Ders ayrı bir tarayıcı penceresinde olmalı, küçültülmemeli.
 - `scripts/kaydet.sh <ad> [--ekransiz]` arka planda başlat (ya da kullanıcı `! ~/.claude/skills/ders-kayit/scripts/kaydet.sh <ad>`). Bitince görevi durdur / Ctrl+C.
 - Yalnızca hoparlörden çıkan ses; mikrofon (kullanıcının kendi sesi) kaydedilmez. Toplantıda bunu söyle.
 - 45. saniyede ses yoksa `UYARI` yazar ve bildirim gönderir; ilk dakikada çıktıyı kontrol et. Mola sonrası yeniden başlatılırsa her parça ayrı `kayit-*.wav`.
@@ -49,7 +49,7 @@ Not yazıldıktan sonra yapılır. Derste geçen ana kavramları, belirsiz kalan
 - Ek bilgi, örnek ve öğrenme kaynakları ayrı bir "Derste yoktu" başlığında. Açılıp okunmayan kaynağı gösterme; doğrulanamayanı "doğrulanamadı" yaz.
 
 ## 6. İstenirse (başka skill'ler)
-Skill tool tanımazsa `~/.claude/skills/<ad>/SKILL.md` dosyasını oku.
+Skill tool tanımazsa `~/.claude/skills/<ad>/SKILL.md` dosyasını oku. `teach`, `slides`, `dogal-akademik` ve `obsidian` bu depoyla gelmez; kuruluysa kullan, yoksa işi kendin yap ya da kullanıcıya söyle.
 - Sınav defteri PDF'i → `ders-defteri` (girdi: not.md, görüntüler, slaytlar)
 - Konuyu öğretmesi / soru cevap → `teach`
 - Sunum → `slides`

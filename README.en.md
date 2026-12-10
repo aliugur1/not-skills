@@ -27,7 +27,7 @@ git clone https://github.com/aliugur1/not-skills.git
 cd not-skills
 ./install.sh            # without NVIDIA: NO_GPU=1 ./install.sh
 ```
-Needs PipeWire, systemd, `flock` (util-linux), ffmpeg, python3, curl; X11 for screenshots; google-chrome and poppler-utils for PDFs.
+Needs PipeWire, systemd, `flock` (util-linux), ffmpeg, python3, curl; X11 for screenshots (`xprop` for `--pencere`); `python3-venv` on Debian/Ubuntu; google-chrome and poppler-utils for PDFs.
 
 Check your setup (records nothing): `~/.claude/skills/ders-kayit/scripts/kontrol.sh`
 
@@ -44,6 +44,6 @@ Use headphones in meetings. `claude`, `codex` and `gemini` send the transcript t
 Get permission before recording anyone, and tell meeting participants. Do not share other people's lecture content. You are responsible for how you use it.
 
 ## Contributing
-Pull requests welcome; run `python3 -m unittest discover -s tests` , `tests/test_kaydet.sh` and `tests/test_kisayol.sh` first. Never attach recordings or other people's content to issues or PRs.
+Pull requests welcome; run `python3 -m unittest discover -s tests` and every `tests/test_*.sh` (`kaydet`, `kisayol`, `bitir`, `pencere`) first. Never attach recordings or other people's content to issues or PRs.
 
 MIT

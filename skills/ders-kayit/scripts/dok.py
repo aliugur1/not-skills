@@ -25,7 +25,10 @@ def load_cuda_libs():
     """Preload the pip-installed CUDA libraries so ctranslate2 can find them."""
     for pattern in ("nvidia/cublas/lib/libcublas.so.12", "nvidia/cudnn/lib/libcudnn*.so.9"):
         for lib in sorted(VENV.glob(f"lib/python*/site-packages/{pattern}")):
-            ctypes.CDLL(str(lib), mode=ctypes.RTLD_GLOBAL)
+            try:
+                ctypes.CDLL(str(lib), mode=ctypes.RTLD_GLOBAL)
+            except OSError:
+                pass  # broken CUDA libs: the model load fails later and falls back to the CPU
 
 
 def clock(seconds):
@@ -133,7 +136,7 @@ def main():
     try:
         transcribe_all(*job, "cuda", "int8_float16")
     except (RuntimeError, ValueError, OSError) as err:
-        print(f"GPU kullanilamadi ({err}); CPU ile devam", file=sys.stderr)
+        print(f"GPU ile dokum basarisiz ({type(err).__name__}: {err}); CPU ile yeniden deneniyor", file=sys.stderr)
         transcribe_all(*job, "cpu", "int8")
 
 
