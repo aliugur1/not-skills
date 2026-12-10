@@ -13,3 +13,5 @@ jobs:
         run: python3 -m unittest discover -s tests -v
       - name: Stopping a recording
         run: tests/test_kaydet.sh
+      - name: Shortcuts, marks, start and stop
+        run: tests/test_kisayol.sh

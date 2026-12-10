@@ -39,7 +39,11 @@ stop_helpers() {
   [ -z "$warn_pid" ] || kill -TERM "$warn_pid" 2>/dev/null || true
   kill -INT $(jobs -p) 2>/dev/null || true
   wait 2>/dev/null || true
+  rm -f "$state"
 }
+# isaretle.sh and ac-kapat.sh find the running recording through this file
+state="$HOME/dersler/.aktif"
+printf '%s\n' "$dir" "$stamp" "$(date +%s)" "$$" > "$state"
 trap stop_helpers EXIT
 echo "Kayit: $out  (bitirmek icin Ctrl+C)"
 warn_if_silent &

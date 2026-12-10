@@ -13,6 +13,9 @@ Agent skills for [Claude Code](https://claude.com/claude-code) (notes can also b
 - **Meetings (optional):** Zoom, Microsoft Teams, Google Meet; `--mikrofon` adds your voice, lines are marked `BEN:` (you) and `KARSI:` (others); decisions and action items
 - **Languages:** `tr en es de ru zh ja` (and `auto` for transcription). `ru`, `zh`, `ja` are not yet tested with real speech
 
+## Shortcuts
+`kisayol.sh` adds two GNOME shortcuts (`--kaldir` removes them): **Super+Shift+K** starts and stops a recording, **Super+Shift+I** marks the current moment so the notes list it first.
+
 ## Install
 ```bash
 git clone https://github.com/aliugur1/not-skills.git
@@ -36,6 +39,6 @@ Use headphones in meetings. `claude`, `codex` and `gemini` send the transcript t
 Get permission before recording anyone, and tell meeting participants. Do not share other people's lecture content. You are responsible for how you use it.
 
 ## Contributing
-Pull requests welcome; run `python3 -m unittest discover -s tests` and `tests/test_kaydet.sh` first. Never attach recordings or other people's content to issues or PRs.
+Pull requests welcome; run `python3 -m unittest discover -s tests` , `tests/test_kaydet.sh` and `tests/test_kisayol.sh` first. Never attach recordings or other people's content to issues or PRs.
 
 MIT

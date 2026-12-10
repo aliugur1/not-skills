@@ -58,6 +58,19 @@ class MeetingTest(Folder):
         self.assertEqual(dok.without_paired_mics([others, mine]), [others])
 
 
+class MarksTest(Folder):
+    def test_marks_are_placed_on_the_timeline(self):
+        audio = self.write("kayit-1.wav")
+        self.write("isaretler-1.txt", "65\tsinavda cikar\n3\t\n")
+        model = FakeModel({audio.name: [(0, "a"), (60, "b"), (90, "c")]})
+        out = dok.transcribe(model, audio, "tr")
+        self.assertEqual(
+            out.read_text(encoding="utf-8").splitlines(),
+            ["[00:00:00] a", "[00:00:03] ISARET", "[00:01:00] b",
+             "[00:01:05] ISARET: sinavda cikar", "[00:01:30] c"],
+        )
+
+
 class NotesTest(Folder):
     def test_each_part_is_named_because_its_clock_restarts(self):
         self.write("kayit-1.dokum.txt", "[00:00:01] a\n")

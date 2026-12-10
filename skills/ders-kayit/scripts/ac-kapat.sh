@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# One command to start and stop a recording, for a keyboard shortcut.
+# Usage: ac-kapat.sh [name] [kaydet.sh options]
+set -euo pipefail
+here=$(dirname "$(readlink -f "$0")")
+state="$HOME/dersler/.aktif"
+
+say() {
+  echo "$1"
+  notify-send -t 4000 "ders-kayit" "$1" 2>/dev/null || true
+}
+
+running() {
+  [ -f "$state" ] || return 1
+  { read -r dir; read -r stamp; read -r _; read -r pid; } < "$state"
+  kill -0 "$pid" 2>/dev/null
+}
+
+stop() {
+  # ending the recorder ends kaydet.sh, which then stops its own helpers
+  pkill -INT -f "(^|/)pw-record .*kayit-$stamp\.wav" || kill -TERM "$pid"
+  say "Kayit durduruldu: $dir"
+}
+
+start() {
+  mkdir -p "$HOME/dersler"
+  setsid -f "$here/kaydet.sh" "$@" > "$HOME/dersler/.kayit.log" 2>&1
+  sleep 1
+  running || { say "Kayit baslatilamadi: $HOME/dersler/.kayit.log" >&2; exit 1; }
+  say "Kayit basladi. Durdurmak icin ayni kisayola bas."
+}
+
+if running; then
+  stop
+else
+  start "$@"
+fi

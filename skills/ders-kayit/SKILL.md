@@ -14,6 +14,8 @@ Betikler: `~/.claude/skills/ders-kayit/scripts/`. Her oturum: `~/dersler/<tarih>
 - Yalnızca hoparlörden çıkan ses; mikrofon (kullanıcının kendi sesi) kaydedilmez. Toplantıda bunu söyle.
 - 45. saniyede ses yoksa `UYARI` yazar ve bildirim gönderir; ilk dakikada çıktıyı kontrol et. Mola sonrası yeniden başlatılırsa her parça ayrı `kayit-*.wav`.
 - "Şunu çek / ekran görüntüsü al": `scripts/cek.sh [etiket]`.
+- "Burayı işaretle / önemli": `scripts/isaretle.sh [not]`. Dökümde o ana `ISARET` satırı olarak girer.
+- Terminalsiz kullanım: `scripts/ac-kapat.sh <ad>` (bir kez başlatır, tekrar çağrılınca durdurur). `scripts/kisayol.sh` GNOME'a Super+Shift+K (başlat/durdur) ve Super+Shift+I (işaretle) ekler; masaüstü ayarını değiştirdiği için yalnızca kullanıcı isterse çalıştır.
 
 ## 2. Hazır dosya
 Ses veya video verilirse kayıt atlanır. Video ise: `scripts/kareler.sh <video> <klasor>/kareler`.
@@ -29,7 +31,7 @@ Dökümün tamamını atlamadan oku. Görüntülere Read ile bak: `kare-NNNNN.jp
 **Ayrıntılı yaz** (kullanıcı kısa isterse hariç): not, kaydı izlemeden konuyu çalışmaya yetmeli. Anlatılan her konu, tanım, örnek, adım, sayı, kod, soru-cevap ve hocanın uyarısı notta yer alsın; konu başlıklarını tek cümleyle geçiştirme. Yalnızca selamlaşma, reklam ve tekrar dolgusu atlanır. Uzun kayıtta dökümü bölüm bölüm işle, sonlara doğru kısalma.
 
 - Başlık, tarih, süre, 3-5 satır özet
-- **Önemli yerler**: zaman damgalı, neden önemli. Vurgu ("sınavda çıkar", "dikkat", "unutmayın", tekrar), tanım, formül, tarih, duyuru
+- **Önemli yerler**: zaman damgalı, neden önemli. Kullanıcının `ISARET` ile işaretlediği anlar en başta: o sırada ne anlatılıyordu. Vurgu ("sınavda çıkar", "dikkat", "unutmayın", tekrar), tanım, formül, tarih, duyuru
 - **Konu konu**: her başlıkta zaman aralığı; açıklama, örnekler ve kod tam olarak
 - Türe göre:
   - ders / eğitim: ödevler, **Kendini sına** (5-10 soru, cevaplar en altta)

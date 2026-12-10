@@ -18,6 +18,20 @@ Online ders, eğitim, webinar veya toplantı sırasında **bilgisayardan çıkan
 | **Araştır** | Ayrı dosyada internet kaynakları; derste söylenenle karışmaz |
 | **Defter yap** | Tahta / slayt görüntülü A4 PDF |
 
+## İşaretle ve tek tuşla kayıt
+
+```bash
+~/.claude/skills/ders-kayit/scripts/kisayol.sh            # GNOME kısayollarını ekler
+~/.claude/skills/ders-kayit/scripts/kisayol.sh --kaldir   # geri alır
+```
+
+| Kısayol | Ne yapar |
+|---|---|
+| `Super+Shift+K` | Kaydı başlatır, tekrar basınca durdurur (terminal gerekmez) |
+| `Super+Shift+I` | O anı "önemli" diye işaretler; notta en başta çıkar |
+
+GNOME dışındaki masaüstlerinde `ac-kapat.sh` ve `isaretle.sh` betiklerini kendi kısayoluna bağla.
+
 ## Kayıt nasıl çalışır?
 
 Mikrofonla odayı dinlemez, toplantıya bot sokmaz. PipeWire'ın hoparlör çıkışını (monitor) doğrudan kaydeder:
@@ -26,6 +40,7 @@ Mikrofonla odayı dinlemez, toplantıya bot sokmaz. PipeWire'ın hoparlör çık
 - Kulaklık takılıyken de çalışır, ortam gürültüsü girmez.
 - **Senin sesin (mikrofon) varsayılan olarak kaydedilmez**; toplantı için `--mikrofon` ile açılır.
 - Ses 16 kHz mono tutulur: saatte yaklaşık 115 MB.
+- Kayıt süreci zorla kapansa bile o ana kadarki ses okunabilir.
 - Ders boyunca bilgisayarın uykuya geçmesi engellenir.
 - 45. saniyede ses yoksa uyarı verir; boş kaydı ders bitince fark etmezsin.
 - Ekran 10 saniyede bir kontrol edilir, görüntü belirgin değiştiyse kaydedilir. **Tüm ekran alınır**; `--ekransiz` ile kapatılır.
@@ -135,6 +150,7 @@ Kayıt almadan önce konuşanın veya kurumun iznini al; toplantıda katılımc�
 ```bash
 python3 -m unittest discover -s tests
 tests/test_kaydet.sh
+tests/test_kisayol.sh
 ```
 
 Testler model indirmez ve ses kaydetmez.

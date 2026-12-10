@@ -6,6 +6,7 @@ transcript, with each line marked as the user's (BEN) or the others' (KARSI).
 """
 import argparse
 import ctypes
+import heapq
 import os
 import sys
 from pathlib import Path
@@ -62,12 +63,28 @@ def meeting_lines(model, path, mic, language):
     return sorted(others + mine)
 
 
+def marks_of(path):
+    """Moments the user flagged during this recording, as (seconds, text)."""
+    if not path.name.startswith("kayit-"):
+        return []
+    marks = path.with_name(path.name.replace("kayit-", "isaretler-", 1)).with_suffix(".txt")
+    if not marks.exists():
+        return []
+    rows = (line.partition("\t") for line in marks.read_text(encoding="utf-8").splitlines())
+    return sorted(
+        (int(seconds), f"ISARET: {note}" if note else "ISARET") for seconds, _, note in rows
+    )
+
+
 def transcribe(model, path, language):
     mic = mic_of(path)
     if mic:
         lines = meeting_lines(model, path, mic, language)
     else:
         lines = segments_of(model, path, language)
+    marks = marks_of(path)
+    if marks:
+        lines = heapq.merge(lines, marks, key=lambda line: line[0])
     out = path.with_suffix(".dokum.txt")
     with out.open("w", encoding="utf-8") as f:
         for start, text in lines:
