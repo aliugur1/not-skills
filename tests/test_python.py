@@ -212,6 +212,16 @@ class WeeklyTest(Folder):
         )
 
 
+class EchoThresholdTest(unittest.TestCase):
+    def test_environment_changes_the_thresholds(self):
+        text = "aynı uzun cümle burada"
+        others = [(10, text)]
+        self.assertFalse(dok.is_echo(20, text, others))
+        os.environ["DERS_KAYIT_YANKI_SN"] = "15"
+        self.addCleanup(os.environ.pop, "DERS_KAYIT_YANKI_SN")
+        self.assertTrue(dok.is_echo(20, text, others))
+
+
 class OllamaMergeTest(unittest.TestCase):
     def run_ollama(self, prompt, transcript_chars, replies):
         calls = []

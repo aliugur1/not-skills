@@ -47,12 +47,14 @@ class ModelDownloadError(Exception):
 def load_model(name, device, compute):
     from faster_whisper import WhisperModel
 
+    # DERS_KAYIT_MODEL_REVISION pins the Hugging Face commit of the model (default: latest)
+    revision = os.environ.get("DERS_KAYIT_MODEL_REVISION") or None
     try:
-        return WhisperModel(name, device=device, compute_type=compute)
+        return WhisperModel(name, device=device, compute_type=compute, revision=revision)
     except OSError as err:
         # faster-whisper raises OSError (or a Hugging Face error) when the download fails
         if device == "cpu" or "huggingface" in f"{type(err).__module__}{err}".lower():
-            raise ModelDownloadError(f"{name} modeli indirilemedi veya okunamadi: {err}") from err
+            raise ModelDownloadError(f"{name} modeli yuklenemedi (indirme, disk alani veya izin?): {err}") from err
         raise
 
 
@@ -81,8 +83,13 @@ def without_paired_mics(paths):
     return [path for path in paths if path not in paired]
 
 
-def is_echo(start, text, others, window=3, ratio=0.8):
-    """Flag a possible echo, leaving short acknowledgements unmarked."""
+def is_echo(start, text, others, window=None, ratio=None):
+    """Flag a possible echo, leaving short acknowledgements unmarked.
+
+    The thresholds were tuned on one computer; DERS_KAYIT_YANKI_SN and DERS_KAYIT_YANKI_ORAN change them.
+    """
+    window = float(os.environ.get("DERS_KAYIT_YANKI_SN", 3)) if window is None else window
+    ratio = float(os.environ.get("DERS_KAYIT_YANKI_ORAN", 0.8)) if ratio is None else ratio
     if len(text) < 15:
         return False
     return any(

@@ -1,6 +1,6 @@
 # Değişiklikler
 
-## Yayımlanmadı
+## 0.2.0
 - Wayland'da `grim`, `spectacle` veya `gnome-screenshot` ile ekran görüntüsü (`ekran-yakala.sh`).
 - Kayıt başlarken tüm ekran alındığı açıkça uyarılıyor.
 - `dok.py --model` / `DERS_KAYIT_MODEL`; model indirilemezse CPU'da boşuna yeniden denenmiyor; CPU yeniden denemesi biten dosyaları tekrar dökmüyor.
@@ -10,3 +10,6 @@
 - `install.sh`: eksik araçta duruyor (`FORCE=1`), `--kaldir` eklendi.
 - CI: ShellCheck, ruff, Wayland testi; Dependabot.
 - `CONTRIBUTING.md`, `SECURITY.md`, issue şablonları.
+- `requirements.lock` (hash'li); `install.sh` önce onu dener, olmazsa `requirements.txt`'e döner.
+- `DERS_KAYIT_MODEL_REVISION` ile model sürümü sabitlenebilir; yankı eşikleri `DERS_KAYIT_YANKI_SN` ve `DERS_KAYIT_YANKI_ORAN` ile ayarlanır.
+- CI: Actions commit SHA'sına sabitlendi; gerçek ses/döküm testi haftalık da çalışıyor.

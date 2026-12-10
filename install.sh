@@ -51,7 +51,9 @@ copy_skill() {
 install_python_libs() {
   local dir="$target/ders-kayit"
   python3 -m venv "$dir/.venv"
-  "$dir/.venv/bin/pip" install -q -r "$dir/requirements.txt"
+  # hash-checked versions first; another Python version may need the looser list
+  "$dir/.venv/bin/pip" install -q --require-hashes -r "$dir/requirements.lock" ||
+    "$dir/.venv/bin/pip" install -q -r "$dir/requirements.txt"
   if [ -z "${NO_GPU:-}" ] && command -v nvidia-smi >/dev/null; then
     "$dir/.venv/bin/pip" install -q -r "$dir/requirements-gpu.txt"
   fi

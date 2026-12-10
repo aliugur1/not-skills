@@ -96,7 +96,7 @@ cd not-skills
 ./install.sh          # NVIDIA yoksa veya CPU yeterliyse: NO_GPU=1 ./install.sh
 ```
 
-İlk dökümde Whisper `large-v3-turbo` modeli indirilir (yaklaşık 1,6 GB). GPU kütüphaneleriyle kurulum yaklaşık 2,5 GB yer tutar. Yavaş bilgisayarda daha küçük model için `dok.py --model small` ya da `DERS_KAYIT_MODEL=small` kullan. Araçlar eksikse `install.sh` durur (`FORCE=1 ./install.sh` yine de kurar); güncellemek için yeniden çalıştır, kaldırmak için `./install.sh --kaldir` (kayıtların kalır).
+İlk dökümde Whisper `large-v3-turbo` modeli indirilir (yaklaşık 1,6 GB). GPU kütüphaneleriyle kurulum yaklaşık 2,5 GB yer tutar. Yavaş bilgisayarda daha küçük model için `dok.py --model small` ya da `DERS_KAYIT_MODEL=small` kullan. Araçlar eksikse `install.sh` durur (`FORCE=1 ./install.sh` yine de kurar); güncellemek için yeniden çalıştır, kaldırmak için `./install.sh --kaldir` (kayıtların kalır). Bağımlılıklar `requirements.lock` ile hash'li kurulur (olmazsa `requirements.txt`). `DERS_KAYIT_MODEL_REVISION` modelin Hugging Face sürümünü sabitler. Toplantıdaki `[OLASI YANKI]` eşiği `DERS_KAYIT_YANKI_SN` (varsayılan 3) ve `DERS_KAYIT_YANKI_ORAN` (0.8) ile ayarlanır.
 
 Neyin çalışıp neyin eksik olduğunu görmek için (hiçbir şey kaydetmez):
 
