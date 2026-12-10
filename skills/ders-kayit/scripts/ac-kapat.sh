@@ -3,7 +3,8 @@
 # Usage: ac-kapat.sh [name] [kaydet.sh options]
 set -euo pipefail
 here=$(dirname "$(readlink -f "$0")")
-state="$HOME/dersler/.aktif"
+root="${DERS_KAYIT_ROOT:-$HOME/dersler}"
+state="$root/.aktif"
 
 say() {
   echo "$1"
@@ -23,10 +24,10 @@ stop() {
 }
 
 start() {
-  mkdir -p "$HOME/dersler"
-  setsid -f "$here/kaydet.sh" "$@" > "$HOME/dersler/.kayit.log" 2>&1
+  mkdir -p "$root"
+  setsid -f "$here/kaydet.sh" "$@" > "$root/.kayit.log" 2>&1
   sleep 1
-  running || { say "Kayit baslatilamadi: $HOME/dersler/.kayit.log" >&2; exit 1; }
+  running || { say "Kayit baslatilamadi: $root/.kayit.log" >&2; exit 1; }
   say "Kayit basladi. Durdurmak icin ayni kisayola bas."
 }
 

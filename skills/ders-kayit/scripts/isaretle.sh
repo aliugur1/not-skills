@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Marks the current moment of the running recording as important. Usage: isaretle.sh [note]
 set -euo pipefail
-state="$HOME/dersler/.aktif"
+state="${DERS_KAYIT_ROOT:-$HOME/dersler}/.aktif"
 
 say() {
   echo "$1"
