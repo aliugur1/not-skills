@@ -2,6 +2,8 @@
 
 [English](README.en.md) · [![test](https://github.com/aliugur1/not-skills/actions/workflows/test.yml/badge.svg)](https://github.com/aliugur1/not-skills/actions/workflows/test.yml)
 
+<img src="docs/tanitim.gif" alt="not-skills tanıtımı" width="720">
+
 <img src="docs/ornek-defter.png" alt="Örnek ders defteri sayfası" width="420">
 
 Online ders, eğitim, webinar veya toplantı sırasında **bilgisayardan çıkan sesi ve ekranı kaydeden**, konuşmayı **yerelde Whisper ile yazıya döken** ve **ekran görüntülü, zaman damgalı ders notu** ile **kareli defter görünümlü PDF** çıkaran [Claude Code](https://claude.com/claude-code) skill'leri; not çıkarma Codex, Gemini ve yerel Ollama modelleriyle de yapılabilir. Türkçe, İngilizce, İspanyolca, Almanca, Rusça, Çince ve Japonca için dil seçeneği var. Zoom, Microsoft Teams ve Google Meet görüşmeleri için ayrı bir toplantı notu özelliği içerir.

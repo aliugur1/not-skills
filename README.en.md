@@ -2,6 +2,8 @@
 
 [Türkçe](README.md)
 
+<img src="docs/tanitim.gif" alt="not-skills walkthrough (Turkish)" width="720">
+
 <img src="docs/ornek-defter.png" alt="Sample study-notebook page" width="420">
 
 Agent skills for [Claude Code](https://claude.com/claude-code) (notes can also be written with Codex, Gemini or a local Ollama model). They record what your computer plays, optionally your screen and microphone, transcribe it **on your own machine** with faster-whisper, and write timestamped notes. No bot joins your call.
