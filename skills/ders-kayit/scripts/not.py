@@ -12,7 +12,7 @@ import os
 import subprocess
 import sys
 import urllib.request
-from datetime import date, timedelta
+from datetime import date
 from pathlib import Path
 
 LANGUAGES = {
@@ -75,11 +75,21 @@ def session_text(session):
 
 
 def read_recent(root, days, today=None):
-    """Text of every session whose folder date is within the last `days` days."""
-    first = ((today or date.today()) - timedelta(days=days)).isoformat()
-    sessions = (p for p in sorted(root.glob("*")) if p.is_dir() and p.name[:10] >= first)
-    texts = ((p.name, session_text(p)) for p in sessions)
-    return "\n".join(f"## {name}\n{text}" for name, text in texts if text)
+    """Collect sessions from the last `days` calendar days, including today."""
+    today = today or date.today()
+    sections = []
+    for session in sorted(root.glob("*")):
+        if not session.is_dir():
+            continue
+        try:
+            recorded = date.fromisoformat(session.name[:10])
+        except ValueError:
+            continue
+        if 0 <= (today - recorded).days < days:
+            text = session_text(session)
+            if text:
+                sections.append(f"## {session.name}\n{text}")
+    return "\n".join(sections)
 
 
 def cards_file(lines):
@@ -187,6 +197,8 @@ def parse_args():
     if (args.session is None) == (args.son is None):
         parser.error("bir ders klasoru ya da --son GUN verin")
     if args.son is not None:
+        if args.son < 1:
+            parser.error("--son icin pozitif gun sayisi verin")
         args.tur = "ozet"
     return args
 

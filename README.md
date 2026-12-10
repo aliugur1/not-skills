@@ -45,7 +45,7 @@ GNOME dışındaki masaüstlerinde `ac-kapat.sh` ve `isaretle.sh` betiklerini ke
 cd ~/.claude/skills/ders-kayit/scripts
 ./ara.py ikili arama                   # bütün derslerde ara
 ./not.py ~/dersler/<ders> --tur kart   # Anki kartları (kartlar.csv)
-./not.py --son 7                       # haftalık sınav tekrar notu
+./not.py --son 7                       # bugün dahil son 7 takvim günü
 ```
 
 ## Kayıt nasıl çalışır?
@@ -110,7 +110,7 @@ Neyin çalışıp neyin eksik olduğunu görmek için (hiçbir şey kaydetmez):
 Claude Code içinde:
 
 - "dersi kaydet, adı python-egitimi"
-- "şunu çek" (anlık ekran görüntüsü)
+- "şunu çek" (anlık ekran görüntüsünü aktif oturumun klasörüne kaydeder)
 - "ders bitti, notu çıkar"
 - "bu videodan ders notu çıkar: ~/Videolar/ders1.mp4"
 - "bu nottan defter yap"
