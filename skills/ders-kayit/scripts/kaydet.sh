@@ -45,8 +45,8 @@ out="$dir/kayit-$stamp.wav"
 
 warn_if_silent() {
   # one-second steps, so stopping early never leaves a long sleep behind
-  local second
-  for second in {1..45}; do sleep 1; done
+  local _
+  for _ in {1..45}; do sleep 1; done
   local max
   max=$(ffmpeg -hide_banner -i "$out" -af volumedetect -f null - 2>&1 |
     awk '/max_volume/ {print $(NF-1)}')
@@ -59,6 +59,7 @@ warn_if_silent() {
 
 stop_helpers() {
   # TERM, not INT: background jobs of a script ignore INT
+  # shellcheck disable=SC2046 # one pid per job, so splitting is wanted
   kill -TERM $(jobs -p) 2>/dev/null || true
   wait 2>/dev/null || true
   rm -f "$state"
@@ -75,8 +76,16 @@ trap stop_helpers EXIT
 echo "Kayit: $out  (bitirmek icin Ctrl+C)"
 warn_if_silent 9>&- &
 if [ "$screen" = 1 ] && [ "${XDG_SESSION_TYPE:-}" = wayland ]; then
-  echo "UYARI: Wayland'da ekran goruntusu alinamiyor; yalnizca ses kaydediliyor."
-  screen=0
+  if [ "$source" != ekran ]; then
+    echo "UYARI: Wayland'da --pencere desteklenmiyor; ekran goruntusu alinmiyor."
+    screen=0
+  elif ! "$here/ekran-yakala.sh" --var; then
+    echo "UYARI: Wayland'da ekran goruntusu icin grim, spectacle veya gnome-screenshot gerekli; yalnizca ses kaydediliyor."
+    screen=0
+  fi
+fi
+if [ "$screen" = 1 ] && [ "$source" = ekran ]; then
+  echo "UYARI: TUM EKRAN 10 sn'de bir kaydediliyor (bildirim ve sifreler dahil). Yalnizca ders penceresi icin --pencere, kapatmak icin --ekransiz."
 fi
 if [ "$screen" = 1 ] && [ "$source" = pencere ]; then
   window=$(xprop -root _NET_ACTIVE_WINDOW 2>/dev/null | grep -o '0x[0-9a-f]*' | head -1 || true)
@@ -90,6 +99,9 @@ if [ "$screen" = 1 ] && [ "$source" = pencere ]; then
     source="pencere:$window"
   fi
 fi
+# frames are timed against this moment (see kareler.sh)
+KAYIT_T0=$(date +%s.%N)
+export KAYIT_T0
 if [ "$screen" = 1 ]; then
   "$here/kareler.sh" "$source" "$dir/kareler-$stamp" 9>&- &
 fi

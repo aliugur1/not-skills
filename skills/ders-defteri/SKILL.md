@@ -16,7 +16,7 @@ Kullanıcı (Türkçe konuşur) ders dosyalarını verir, sınava hazırlık iç
 2. **Kapsamı belirle.** Dosya adları ipucu verir ("vizeye kadar"). Emin değilsen en kapsamlı hâli yap, kapakta kapsamı ve belirsizliği yaz. Kullanıcı "bu vize notu" diyorsa slayt dışı ayrıntıyı (ör. aşırı genel bilgi) azalt.
 3. **Eksik kaynak varsa dürüst ol.** Slaytı olmayan haftalar genel bilgiyle yazılırsa `.kutu.dikkat` "Kaynak uyarısı" koy. Okuyamadığın fotoğraf ve belirsiz soru metnini "yorum" diye işaretle; uydurma. Test arşivlerinde hatalı cevap anahtarı olur: slayta göre doğrula, çelişkiyi uyarı olarak yaz.
 4. **İçeriği parça dosyalarına yaz** (`p1.html`, `p2.html`, ...): kapak + içindekiler, konu bölümleri, çıkmış sorular (çözümlü), "Son bakış" (tablo + tuzaklar, `id="son"`). Bileşen sınıfları: `references/components.md`.
-5. **Derle.** `scripts/setup.sh <klasör> "<Başlık>"` (font indirir, stil kopyalar), sonra klasörde `python3 build.py <c|java|verilog|python|plain> <Cikti.pdf>`. Betik sayfa sayısını, `TODO|FIXME` sayısını ve bozuk yer tutucu sayısını yazar.
+5. **Derle.** `scripts/setup.sh <klasör> "<Başlık>"` (depodaki fontları ve stili kopyalar), sonra klasörde `python3 build.py <c|java|verilog|python|plain> <Cikti.pdf>`. Betik sayfa sayısını, `TODO|FIXME` sayısını ve bozuk yer tutucu sayısını yazar.
 6. **Doğrula.** `pdftoppm -r 28` ile kontakt sayfası al ve bak; en az bir kod sayfasını `pdftotext` ile kontrol et (yorumlar ve metinler kaybolmuş mu). Düzeltme gerekirse parçayı düzenle ve yeniden derle.
 7. **Rapor.** Türkçe, kısa: dosya yolu, sayfa sayısı, bölümler, kapsam belirsizliği, yorumladıkların, bakmadıkların. Sonuna ne atlandığını / kontrol edilmediğini söyle.
 
@@ -42,4 +42,4 @@ Defter İngilizce, İspanyolca, Almanca, Rusça, Çince veya Japonca istenirse `
 - **Kaynak dosyalar kayboluyor:** kullanıcı klasörleri taşıyıp temizleyebilir; PDF'i teslim ederken `p*.html`, `notlar.html` ve `fonts/` aynı klasörde dursun. Kaybolursa `scripts/setup.sh` yeniden kurar, içerik `notlar.html`'den düzenlenir.
 - **Boş sayfa:** büyük kod bloğu ve tablolar bölünmediği için sayfa boş kalabilir; yan yana (`yan`) koyma ancak kod kısaysa.
 - Bir çizimde etiket / çizgi çakışırsa yeniden konumlandır; SVG metni kutudan taşmasın.
-- PDF üretimi için `google-chrome` ve `pdfinfo` gerekir; font indirmek için ağ erişimi.
+- PDF üretimi için `google-chrome` ve `pdfinfo` gerekir; fontlar (Kalam, Caveat; SIL OFL) skill ile gelir, ağ gerekmez.
