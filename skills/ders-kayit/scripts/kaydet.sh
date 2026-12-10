@@ -1,9 +1,20 @@
 #!/usr/bin/env bash
-# Records what the speakers play (not the mic) until Ctrl+C.
-# Usage: kaydet.sh <name> [--ekransiz]   (the screen is saved on change unless --ekransiz)
+# Records what the speakers play until Ctrl+C.
+# Usage: kaydet.sh <name> [--ekransiz] [--mikrofon]
+#   --ekransiz  do not save the screen (it is saved on change by default)
+#   --mikrofon  also record your own voice, for meetings (use headphones)
 set -euo pipefail
 here=$(dirname "$(readlink -f "$0")")
 name=${1:-ders}
+shift || true
+screen=1 mic=0
+for option in "$@"; do
+  case $option in
+    --ekransiz) screen=0 ;;
+    --mikrofon) mic=1 ;;
+    *) echo "bilinmeyen secenek: $option" >&2; exit 2 ;;
+  esac
+done
 dir="$HOME/dersler/$(date +%F)-$name"
 mkdir -p "$dir"
 stamp=$(date +%H%M%S)
@@ -28,8 +39,12 @@ stop_helpers() {
 trap stop_helpers EXIT
 echo "Kayit: $out  (bitirmek icin Ctrl+C)"
 warn_if_silent &
-if [ "${2:-}" != --ekransiz ]; then
+if [ "$screen" = 1 ]; then
   "$here/kareler.sh" ekran "$dir/kareler-$stamp" &
+fi
+if [ "$mic" = 1 ]; then
+  echo "Mikrofon da kaydediliyor."
+  pw-record --rate 16000 --channels 1 "$dir/mikrofon-$stamp.wav" &
 fi
 systemd-inhibit --what=idle:sleep --why="ders kaydi" \
   pw-record -P '{ stream.capture.sink=true }' --rate 16000 --channels 1 "$out"

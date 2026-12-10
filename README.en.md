@@ -1,0 +1,37 @@
+# not-skills — record lectures and meetings, transcribe locally, get notes
+
+[Türkçe](README.md)
+
+Agent skills for [Claude Code](https://claude.com/claude-code) (notes can also be written with Codex, Gemini or a local Ollama model). They record what your computer plays, optionally your screen and microphone, transcribe it **on your own machine** with faster-whisper, and write timestamped notes. No bot joins your call.
+
+**Early version**, Linux only. Skill instructions and script messages are in Turkish.
+
+## Features
+- **Lectures and videos:** system audio, screenshots when the picture changes, detailed notes, web research in a separate file, study-notebook PDF
+- **Meetings (optional):** Zoom, Microsoft Teams, Google Meet; `--mikrofon` adds your voice, lines are marked `BEN:` (you) and `KARSI:` (others); decisions and action items
+- **Languages:** `tr en es de ru zh ja` (and `auto` for transcription). `ru`, `zh`, `ja` are not yet tested with real speech
+
+## Install
+```bash
+git clone https://github.com/aliugur1/not-skills.git
+cd not-skills
+./install.sh            # without NVIDIA: NO_GPU=1 ./install.sh
+```
+Needs PipeWire, systemd, ffmpeg, python3, curl; X11 for screenshots; google-chrome and poppler-utils for PDFs.
+
+## Without an agent
+```bash
+cd ~/.claude/skills/ders-kayit/scripts
+./kaydet.sh weekly --mikrofon --ekransiz     # Ctrl+C to stop
+./dok.py ~/dersler/*weekly/kayit-*.wav --dil en
+./not.py ~/dersler/*weekly --tur toplanti --dil en --ai ollama --model <name>
+```
+Use headphones in meetings. `claude`, `codex` and `gemini` send the transcript to their provider; `ollama` stays local.
+
+## Consent
+Get permission before recording anyone, and tell meeting participants. Do not share other people's lecture content. You are responsible for how you use it.
+
+## Contributing
+Pull requests welcome. Never attach recordings or other people's content to issues or PRs.
+
+MIT

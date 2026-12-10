@@ -1,6 +1,6 @@
 ---
 name: ders-kayit
-description: Bilgisayarda çalan her konuşmayı (online ders, eğitim, webinar, toplantı, video, podcast) kaydeder veya hazır ses/video dosyasını alır, yerelde yazıya döker, ekran görüntüleri toplar ve önemli yerleri işaretli zaman damgalı ayrıntılı Markdown not çıkarır, konuyu internetten araştırıp ayrı dosyada verir; istenirse sınav defteri PDF'i, soru kartları veya Obsidian notu üretir. "dersi kaydet", "toplantıyı not al", "ders başlıyor", "ekran görüntüsü al", "bu videodan not çıkar", "ders kaydını yazıya dök", "hocanın anlattıklarını not al" dendiğinde kullan. Yalnızca slayt/PDF/fotoğraftan not için ders-defteri kullanılır.
+description: Bilgisayarda çalan her konuşmayı (online ders, eğitim, webinar, video, podcast; Türkçe, İngilizce, İspanyolca, Almanca, Rusça, Çince, Japonca) kaydeder veya hazır ses/video dosyasını alır, yerelde yazıya döker, ekran görüntüleri toplar ve önemli yerleri işaretli zaman damgalı ayrıntılı Markdown not çıkarır, konuyu internetten araştırıp ayrı dosyada verir; istenirse sınav defteri PDF'i, soru kartları veya Obsidian notu üretir. "dersi kaydet", "ders başlıyor", "ekran görüntüsü al", "bu videodan not çıkar", "ders kaydını yazıya dök", "hocanın anlattıklarını not al", "record this lecture", "take notes from this video" dendiğinde kullan. Zoom, Teams, Meet toplantıları için toplanti-notu; yalnızca slayt/PDF/fotoğraftan not için ders-defteri kullanılır.
 ---
 
 # Kayıt → döküm → not
@@ -19,9 +19,11 @@ Betikler: `~/.claude/skills/ders-kayit/scripts/`. Her oturum: `~/dersler/<tarih>
 Ses veya video verilirse kayıt atlanır. Video ise: `scripts/kareler.sh <video> <klasor>/kareler`.
 
 ## 3. Yazıya dök
-`scripts/dok.py <dosya...> [--dil en]` (tüm parçaları birlikte ver) → her dosyanın yanına `.dokum.txt`, satırlar `[ss:dd:sn] metin`.
+`scripts/dok.py <dosya...> [--dil tr|en|es|de|ru|zh|ja|auto]` (kaydın dili, varsayılan `tr`; bilinmiyorsa sor; `auto` kötü seste yanlış dil seçebilir, dili biliyorsan yaz; tüm parçaları birlikte ver) → her dosyanın yanına `.dokum.txt`, satırlar `[ss:dd:sn] metin`.
 
-## 4. Not (`not.md`, Türkçe)
+## 4. Not (`not.md`)
+Notun dili: kullanıcı ne isterse (Türkçe, İngilizce, İspanyolca, Almanca, Rusça, Çince, Japonca); söylemediyse kullanıcının konuştuğu dil. Kayıt başka dildeyse terimleri özgün hâliyle parantezde ver. Başlıklar da not dilinde olsun.
+
 Dökümün tamamını atlamadan oku. Görüntülere Read ile bak: `kare-NNNNN.jpg` kayıt başından NNNNN × 10 saniye sonrası. Slayt / tahta / kod içerenleri ilgili yere göm (`![](kareler-.../kare-00012.jpg)`), terimlerin doğru yazımını oradan, kullanıcının verdiği slayttan veya konudan al. İlgisiz görüntüleri (sohbet, bildirim, başka pencere) nota koyma ve içeriğini aktarma.
 
 **Ayrıntılı yaz** (kullanıcı kısa isterse hariç): not, kaydı izlemeden konuyu çalışmaya yetmeli. Anlatılan her konu, tanım, örnek, adım, sayı, kod, soru-cevap ve hocanın uyarısı notta yer alsın; konu başlıklarını tek cümleyle geçiştirme. Yalnızca selamlaşma, reklam ve tekrar dolgusu atlanır. Uzun kayıtta dökümü bölüm bölüm işle, sonlara doğru kısalma.

@@ -40,5 +40,6 @@ install_python_libs() {
 check_tools
 copy_skill ders-kayit
 copy_skill ders-defteri
+copy_skill toplanti-notu
 install_python_libs
 echo "Kuruldu: $target. Claude Code'u yeniden baslat ve \"dersi kaydet\" de."

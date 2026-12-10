@@ -26,6 +26,9 @@ Girdi: `not.md`, `arastirma.md`, `kareler-*/`, `ekran-*.jpg`.
 - Görüntüleri `img/` altına kırp: yalnızca tahta / slayt kalsın, tarayıcı, sekme ve bildirimler çıksın (`ffmpeg -i kare.jpg -vf crop=G:Y:X:Y0 img/ad.jpg`). Önce bir kareye bakıp ölçüyü belirle, kırptıktan sonra kontrol et. Her konuya en dolu (yazısı tamamlanmış) tek kare yeter.
 - Sıra: kapak → konular → "Kendini sına" → "Son bakış" (`id="son"`) → cevaplar.
 
+## Başka dilde defter
+Defter İngilizce, İspanyolca, Almanca, Rusça, Çince veya Japonca istenirse `setup.sh <klasör> "<Başlık>" <en|es|de|ru|zh|ja>` ve tüm başlıklar o dilde. Kiril ve CJK harfleri el yazısı fontunda yoksa sistem fontu (Noto) kullanılır; PDF'e bakıp kutu / boşluk kalmadığını kontrol et.
+
 ## Çözüm yazarken
 - Çıkmış sorular için sınav yılı ve soru numarasıyla başlık ver; çözümü ayrı kutuda, kodu `pre.kod` içinde ver; mümkünse elle izleme tablosu ekle. Kodları derleyemiyorsan "elle kontrol edildi" yaz.
 - Kullanıcının kendi ödev/ürün diyagramları ve notları varsa onları kullan; "slaytlarda yok ama sınavda çıkar" konuları kısaca teori olarak ekle.

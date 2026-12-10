@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
-"""Transcribe an audio/video file to timestamped text. Usage: dok.py FILE... [--dil tr]"""
+"""Transcribe an audio/video file to timestamped text. Usage: dok.py FILE... [--dil tr|en|es|de|ru|zh|ja|auto]
+
+A kayit-*.wav with a mikrofon-*.wav next to it (a meeting) is written as one
+transcript, with each line marked as the user's (BEN) or the others' (KARSI).
+"""
 import argparse
 import ctypes
 import os
 import sys
 from pathlib import Path
 
+LANGUAGES = ("tr", "en", "es", "de", "ru", "zh", "ja", "auto")
 VENV = Path(__file__).resolve().parent.parent / ".venv"
 if Path(sys.prefix) != VENV:
     os.execv(VENV / "bin/python", [str(VENV / "bin/python"), __file__, *sys.argv[1:]])
@@ -29,26 +34,56 @@ def load_model(device, compute):
     return WhisperModel("large-v3-turbo", device=device, compute_type=compute)
 
 
+def segments_of(model, path, language):
+    segments, _ = model.transcribe(
+        str(path), language=None if language == "auto" else language, vad_filter=True
+    )
+    return ((seg.start, seg.text.strip()) for seg in segments)
+
+
+def mic_of(path):
+    """The microphone track recorded alongside a system-audio file, if any."""
+    if not path.name.startswith("kayit-"):
+        return None
+    mic = path.with_name(path.name.replace("kayit-", "mikrofon-", 1))
+    return mic if mic.exists() else None
+
+
+def without_paired_mics(paths):
+    paired = {mic_of(path) for path in paths}
+    return [path for path in paths if path not in paired]
+
+
+def meeting_lines(model, path, mic, language):
+    others = [(start, "KARSI: " + text) for start, text in segments_of(model, path, language)]
+    mine = [(start, "BEN: " + text) for start, text in segments_of(model, mic, language)]
+    return sorted(others + mine)
+
+
 def transcribe(model, path, language):
-    segments, _ = model.transcribe(str(path), language=language, vad_filter=True)
+    mic = mic_of(path)
+    if mic:
+        lines = meeting_lines(model, path, mic, language)
+    else:
+        lines = segments_of(model, path, language)
     out = path.with_suffix(".dokum.txt")
     with out.open("w", encoding="utf-8") as f:
-        for seg in segments:
-            f.write(f"[{clock(seg.start)}] {seg.text.strip()}\n")
+        for start, text in lines:
+            f.write(f"[{clock(start)}] {text}\n")
             f.flush()
     return out
 
 
 def transcribe_all(paths, language, device, compute):
     model = load_model(device, compute)
-    for path in paths:
+    for path in without_paired_mics(paths):
         print(transcribe(model, path, language), flush=True)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("files", type=Path, nargs="+")
-    parser.add_argument("--dil", default="tr")
+    parser.add_argument("--dil", default="tr", choices=LANGUAGES)
     args = parser.parse_args()
     load_cuda_libs()
     job = (args.files, args.dil)

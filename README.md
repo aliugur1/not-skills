@@ -1,8 +1,8 @@
-# ders-skills — dersi kaydet, yazıya dök, defter yap
+# not-skills — ders ve toplantıyı kaydet, yazıya dök, not çıkar
 
-Online ders, eğitim, webinar veya toplantı sırasında **bilgisayardan çıkan sesi ve ekranı kaydeden**, konuşmayı **yerelde Whisper ile yazıya döken** ve **ekran görüntülü, zaman damgalı ders notu** ile **kareli defter görünümlü PDF** çıkaran [Claude Code](https://claude.com/claude-code) skill'leri; not çıkarma Codex, Gemini ve yerel Ollama modelleriyle de yapılabilir. Türkçe dersler için yazıldı.
+[English](README.en.md)
 
-> **English:** Claude Code skills that record a lecture or meeting (system audio + screen), transcribe it locally with faster-whisper, and turn it into detailed, timestamped notes and a handwritten-style study PDF. Written for Turkish; Linux only.
+Online ders, eğitim, webinar veya toplantı sırasında **bilgisayardan çıkan sesi ve ekranı kaydeden**, konuşmayı **yerelde Whisper ile yazıya döken** ve **ekran görüntülü, zaman damgalı ders notu** ile **kareli defter görünümlü PDF** çıkaran [Claude Code](https://claude.com/claude-code) skill'leri; not çıkarma Codex, Gemini ve yerel Ollama modelleriyle de yapılabilir. Türkçe, İngilizce, İspanyolca, Almanca, Rusça, Çince ve Japonca için dil seçeneği var. Zoom, Microsoft Teams ve Google Meet görüşmeleri için ayrı bir toplantı notu özelliği içerir.
 
 **Erken sürüm.** Tek bir bilgisayarda, kısa kayıtlarla denendi.
 
@@ -22,17 +22,43 @@ Mikrofonla odayı dinlemez, toplantıya bot sokmaz. PipeWire'ın hoparlör çık
 
 - Zoom, Meet, Teams, YouTube veya ders portalı fark etmez; sesi duyuyorsan kaydedilir.
 - Kulaklık takılıyken de çalışır, ortam gürültüsü girmez.
-- **Senin sesin (mikrofon) kaydedilmez.**
+- **Senin sesin (mikrofon) varsayılan olarak kaydedilmez**; toplantı için `--mikrofon` ile açılır.
 - Ses 16 kHz mono tutulur: saatte yaklaşık 115 MB.
 - Ders boyunca bilgisayarın uykuya geçmesi engellenir.
 - 45. saniyede ses yoksa uyarı verir; boş kaydı ders bitince fark etmezsin.
 - Ekran 10 saniyede bir kontrol edilir, görüntü belirgin değiştiyse kaydedilir. **Tüm ekran alınır**; `--ekransiz` ile kapatılır.
 
+## Toplantı notu (isteğe bağlı)
+
+`toplanti-notu` skill'i Zoom, Teams, Meet veya herhangi bir görüşme uygulamasında çalışır; toplantıya bot katılmaz.
+
+```bash
+kaydet.sh haftalik --mikrofon --ekransiz                 # karşı taraf + senin sesin
+dok.py ~/dersler/*haftalik/kayit-*.wav --dil en          # satırlar BEN: / KARSI:
+not.py ~/dersler/*haftalik --tur toplanti --dil tr       # kararlar, yapılacaklar
+```
+
+Kulaklık kullan: hoparlörden dinlersen karşı tarafın sesi mikrofona da girer. Uygulamada "sessize al" mikrofon kaydını durdurmaz.
+
+## Diller
+
+| Kod | Dil |
+|---|---|
+| `tr` | Türkçe (varsayılan) |
+| `en` | İngilizce |
+| `es` | İspanyolca |
+| `de` | Almanca |
+| `ru` | Rusça |
+| `zh` | Çince |
+| `ja` | Japonca |
+
+`dok.py --dil` kaydın dilini (`auto` da var), `not.py --dil` notun dilini seçer; ikisi farklı olabilir. Dili biliyorsan `auto` yerine yaz. `en`, `es`, `de` kısa sentez sesle denendi; `ru`, `zh`, `ja` gerçek konuşmayla henüz denenmedi. Betiklerin ekran mesajları Türkçedir. Çince ve Japonca PDF için Noto CJK fontları gerekir.
+
 ## Kurulum
 
 ```bash
-git clone https://github.com/aliugur1/ders-skills.git
-cd ders-skills
+git clone https://github.com/aliugur1/not-skills.git
+cd not-skills
 ./install.sh          # NVIDIA yoksa veya CPU yeterliyse: NO_GPU=1 ./install.sh
 ```
 
@@ -102,9 +128,10 @@ Herkes geliştirebilir: fork'la, dal aç, pull request gönder. Hata ve fikirler
 
 - Wayland'da ekran görüntüsü
 - Windows ve macOS'ta kayıt
-- Mikrofonu da kaydetme seçeneği (toplantılar için)
+- Toplantıda konuşmacıları ayırma
 - Uzun (1 saat ve üzeri) kayıtlarda deneme ve hata bildirimi
-- Başka dillerde ders desteği ve not şablonları
+- Rusça, Çince, Japonca için gerçek kayıtla deneme
+- Betik mesajlarının diğer dillere çevrilmesi
 
 Kayıt, ses dosyası veya başkasının ders içeriğini issue ya da PR'a ekleme.
 

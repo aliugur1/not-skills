@@ -1,0 +1,33 @@
+---
+name: toplanti-notu
+description: Zoom, Microsoft Teams, Google Meet veya başka bir görüşmeyi (bot sokmadan, bilgisayarın sesinden ve istenirse mikrofondan) kaydeder, yerelde yazıya döker ve kararlar, yapılacaklar (kim, ne, ne zaman) ve açık sorulardan oluşan toplantı notu çıkarır. "toplantıyı not al", "görüşmeyi kaydet", "Zoom / Teams toplantısı", "meeting notes", "record the meeting" dendiğinde kullan. Ders ve eğitim için ders-kayit kullanılır.
+---
+
+# Toplantı notu
+
+Betikler `ders-kayit` skill'indedir: `~/.claude/skills/ders-kayit/scripts/`. İsteğe bağlı bir özelliktir: yalnızca kullanıcı istediğinde kayıt başlat.
+
+## Başlamadan
+- **İzin şart:** katılımcılara kaydedildiğini söylemesi gerektiğini her seferinde hatırlat.
+- Sor (bilinmiyorsa): toplantının adı, konuşulan dil, notun dili, kendi sesi de kaydedilsin mi, ekran görüntüsü alınsın mı.
+- Mikrofon kaydı için **kulaklık** taktır: hoparlörden dinlerse karşı tarafın sesi mikrofona da girer ve satırlar iki kez yazılır.
+- Ekran görüntüsü tüm ekranı alır; toplantıda varsayılan olarak `--ekransiz` kullan, paylaşılan sunum gerekiyorsa aç.
+
+## Kayıt ve döküm
+1. `scripts/kaydet.sh <ad> --mikrofon --ekransiz` (arka planda). Uygulama içi "sessize al" mikrofon kaydını durdurmaz; bunu söyle.
+2. Bitince `scripts/dok.py ~/dersler/<klasör>/kayit-*.wav --dil <tr|en|es|de|ru|zh|ja|auto>`. Yanındaki `mikrofon-*.wav` kendiliğinden birleştirilir; satırlar `BEN:` (kullanıcı) ve `KARSI:` diye işaretlenir.
+
+## Not (`not.md`, istenen dilde)
+- Başlık, tarih, süre, 3-5 satır özet
+- **Kararlar** (zaman damgalı)
+- **Yapılacaklar**: kim, ne, ne zaman; söylenmediyse "belirtilmedi". `BEN:` satırlarından kullanıcının üstlendikleri ayrı listede
+- **Açık sorular**
+- Konu konu görüşme notları
+- Anlaşılmayan ad, sayı, terim
+
+`KARSI:` tek bir kişi değildir: konuşan adı dökümden veya ekrandan anlaşılmıyorsa uydurma.
+
+## Sonrası (yalnızca istenirse, göndermeden önce göster ve onay al)
+Özet e-postası taslağı (Gmail), görevler (ClickUp), takvim. İnternet araştırması yalnızca istenirse ve toplantıdaki kişi, şirket, proje adı sorguya girmeden.
+
+Claude olmadan: `scripts/not.py <klasör> --tur toplanti --dil <dil> --ai codex|gemini|ollama`.
