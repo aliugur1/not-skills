@@ -43,10 +43,15 @@ def load_model(device, compute):
 
 
 def segments_of(model, path, language):
-    segments, _ = model.transcribe(
-        str(path), language=None if language == "auto" else language, vad_filter=True
+    # No previous-text conditioning: one repeated phrase would otherwise run on through the silence.
+    segments, info = model.transcribe(
+        str(path),
+        language=None if language == "auto" else language,
+        vad_filter=True,
+        condition_on_previous_text=False,
     )
-    return ((seg.start, seg.text.strip()) for seg in segments)
+    # Whisper can invent text after the audio ends; those lines start past the real duration.
+    return ((seg.start, seg.text.strip()) for seg in segments if seg.start < info.duration)
 
 
 def mic_of(path):
