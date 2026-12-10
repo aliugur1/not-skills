@@ -8,7 +8,7 @@
 
 Online ders, eğitim, webinar veya toplantı sırasında **bilgisayardan çıkan sesi ve ekranı kaydeden**, konuşmayı **yerelde Whisper ile yazıya döken** ve **ekran görüntülü, zaman damgalı ders notu** ile **kareli defter görünümlü PDF** çıkaran [Claude Code](https://claude.com/claude-code) skill'leri; not çıkarma Codex, Gemini ve yerel Ollama modelleriyle de yapılabilir. Türkçe, İngilizce, İspanyolca, Almanca, Rusça, Çince ve Japonca için dil seçeneği var. Zoom, Microsoft Teams ve Google Meet görüşmeleri için ayrı bir toplantı notu özelliği içerir.
 
-**Erken sürüm.** Tek bir bilgisayarda, kısa kayıtlarla denendi.
+**Erken sürüm.** Tek bir bilgisayarda denendi; en uzun deneme 65 dakikalık bir video dersi.
 
 ## Ne yapar?
 
@@ -50,8 +50,6 @@ cd ~/.claude/skills/ders-kayit/scripts
 
 ## Kayıt nasıl çalışır?
 
-- `kaydet.sh <ad> --sure 60`: 60 dakika sonra kayıt kendiliğinden durur ve döküm başlar. Video bitince otomatik açılan sonraki videonun kayda girmesini önler.
-
 Mikrofonla odayı dinlemez, toplantıya bot sokmaz. PipeWire'ın hoparlör çıkışını (monitor) doğrudan kaydeder:
 
 - Zoom, Meet, Teams, YouTube veya ders portalı fark etmez; sesi duyuyorsan kaydedilir.
@@ -60,6 +58,7 @@ Mikrofonla odayı dinlemez, toplantıya bot sokmaz. PipeWire'ın hoparlör çık
 - Ses 16 kHz mono tutulur: saatte yaklaşık 115 MB.
 - Kayıt süreci zorla kapansa bile o ana kadarki ses okunabilir.
 - Ders boyunca bilgisayarın uykuya geçmesi engellenir.
+- `kaydet.sh <ad> --sure 60`: 60 dakika sonra kayıt kendiliğinden durur ve döküm başlar. Video bitince otomatik açılan sonraki videonun kayda girmesini önler. Süre vermezsen (kısayol dahil) kayıt sen durdurana kadar sürer.
 - 45. saniyede ses yoksa uyarı verir; boş kaydı ders bitince fark etmezsin.
 - Ekran 10 saniyede bir kontrol edilir. Varsayılan **tüm ekrandır**; `--pencere` yalnızca öndeki ders penceresini alır (üstü başka pencereyle kapalı olsa da), `--ekransiz` kapatır. Simge durumuna küçültülen pencere çekilemez; aynı penceredeki başka sekme çekilir.
 
@@ -192,7 +191,7 @@ Herkes geliştirebilir: fork'la, dal aç, pull request gönder. Hata ve fikirler
 - Wayland'da ekran görüntüsü
 - Windows ve macOS'ta kayıt
 - Toplantıda konuşmacıları ayırma
-- Uzun (1 saat ve üzeri) kayıtlarda deneme ve hata bildirimi
+- Farklı bilgisayarlarda ve 1 saatten uzun kayıtlarda deneme, hata bildirimi
 - Rusça, Çince, Japonca için gerçek kayıtla deneme
 - Betik mesajlarının diğer dillere çevrilmesi
 
