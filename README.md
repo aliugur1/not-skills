@@ -32,6 +32,19 @@ Online ders, eğitim, webinar veya toplantı sırasında **bilgisayardan çıkan
 
 GNOME dışındaki masaüstlerinde `ac-kapat.sh` ve `isaretle.sh` betiklerini kendi kısayoluna bağla.
 
+## Ders bitince ve sonrasında
+
+- Kaydı durdurunca döküm kendiliğinden başlar, bitince bildirim gelir (`--dokme` kapatır, `--dil en` dili seçer).
+- Birbirinin tekrarı olan ekran görüntüleri `elenen/` klasörüne ayrılır; hiçbir şey silinmez.
+- Toplantıda hoparlörden mikrofona sızan tekrar satırlar dökümden çıkarılır.
+
+```bash
+cd ~/.claude/skills/ders-kayit/scripts
+./ara.py ikili arama                   # bütün derslerde ara
+./not.py ~/dersler/<ders> --tur kart   # Anki kartları (kartlar.csv)
+./not.py --son 7                       # haftalık sınav tekrar notu
+```
+
 ## Kayıt nasıl çalışır?
 
 Mikrofonla odayı dinlemez, toplantıya bot sokmaz. PipeWire'ın hoparlör çıkışını (monitor) doğrudan kaydeder:
@@ -151,6 +164,7 @@ Kayıt almadan önce konuşanın veya kurumun iznini al; toplantıda katılımc�
 python3 -m unittest discover -s tests
 tests/test_kaydet.sh
 tests/test_kisayol.sh
+tests/test_bitir.sh
 ```
 
 Testler model indirmez ve ses kaydetmez.

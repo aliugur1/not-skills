@@ -1,19 +1,24 @@
 #!/usr/bin/env bash
 # Records what the speakers play until Ctrl+C.
-# Usage: kaydet.sh <name> [--ekransiz] [--mikrofon]
+# Usage: kaydet.sh <name> [--ekransiz] [--mikrofon] [--dil tr] [--dokme]
 #   --ekransiz  do not save the screen (it is saved on change by default)
 #   --mikrofon  also record your own voice, for meetings (use headphones)
+#   --dil       language spoken, for the transcript written after you stop
+#   --dokme     do not transcribe automatically
 set -euo pipefail
 here=$(dirname "$(readlink -f "$0")")
 name=${1:-ders}
 shift || true
-screen=1 mic=0
-for option in "$@"; do
-  case $option in
+screen=1 mic=0 auto=1 lang=tr
+while [ $# -gt 0 ]; do
+  case $1 in
     --ekransiz) screen=0 ;;
     --mikrofon) mic=1 ;;
-    *) echo "bilinmeyen secenek: $option" >&2; exit 2 ;;
+    --dokme) auto=0 ;;
+    --dil) lang=${2:?--dil icin dil kodu gerekli}; shift ;;
+    *) echo "bilinmeyen secenek: $1" >&2; exit 2 ;;
   esac
+  shift
 done
 dir="$HOME/dersler/$(date +%F)-$name"
 mkdir -p "$dir"
@@ -40,6 +45,11 @@ stop_helpers() {
   kill -INT $(jobs -p) 2>/dev/null || true
   wait 2>/dev/null || true
   rm -f "$state"
+  # less than a second of audio is not worth transcribing
+  if [ "$auto" = 1 ] && [ -f "$out" ] && [ "$(stat -c %s "$out")" -gt 32000 ]; then
+    echo "Dokum arka planda basladi."
+    setsid -f "$here/bitir.sh" "$dir" "$stamp" "$lang" >/dev/null 2>&1
+  fi
 }
 # isaretle.sh and ac-kapat.sh find the running recording through this file
 state="$HOME/dersler/.aktif"

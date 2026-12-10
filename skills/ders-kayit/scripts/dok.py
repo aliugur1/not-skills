@@ -6,6 +6,7 @@ transcript, with each line marked as the user's (BEN) or the others' (KARSI).
 """
 import argparse
 import ctypes
+import difflib
 import heapq
 import os
 import sys
@@ -57,10 +58,26 @@ def without_paired_mics(paths):
     return [path for path in paths if path not in paired]
 
 
+def is_echo(start, text, others, window=3, ratio=0.8):
+    """True when the microphone only picked up what the others were saying."""
+    return any(
+        abs(start - other_start) <= window
+        and difflib.SequenceMatcher(None, text.casefold(), other.casefold()).ratio() >= ratio
+        for other_start, other in others
+    )
+
+
+def without_echo(mine, others):
+    return [(start, text) for start, text in mine if not is_echo(start, text, others)]
+
+
 def meeting_lines(model, path, mic, language):
-    others = [(start, "KARSI: " + text) for start, text in segments_of(model, path, language)]
-    mine = [(start, "BEN: " + text) for start, text in segments_of(model, mic, language)]
-    return sorted(others + mine)
+    others = list(segments_of(model, path, language))
+    mine = without_echo(list(segments_of(model, mic, language)), others)
+    return sorted(
+        [(start, "KARSI: " + text) for start, text in others]
+        + [(start, "BEN: " + text) for start, text in mine]
+    )
 
 
 def marks_of(path):

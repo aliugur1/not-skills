@@ -23,6 +23,8 @@ Ses veya video verilirse kayıt atlanır. Video ise: `scripts/kareler.sh <video>
 ## 3. Yazıya dök
 `scripts/dok.py <dosya...> [--dil tr|en|es|de|ru|zh|ja|auto]` (kaydın dili, varsayılan `tr`; bilinmiyorsa sor; `auto` kötü seste yanlış dil seçebilir, dili biliyorsan yaz; tüm parçaları birlikte ver) → her dosyanın yanına `.dokum.txt`, satırlar `[ss:dd:sn] metin`.
 
+Kayıt durunca döküm **kendiliğinden** arka planda başlar (`--dil` kayıtta verilir, `--dokme` kapatır). `.dokuluyor-*` dosyası varsa bitmesini bekle, aynı anda ikinci kez çalıştırma; sorun varsa `dokum-*.log`. Ekran görüntülerinin tekrarları `kareler-*/elenen/` altına ayrılır.
+
 ## 4. Not (`not.md`)
 Notun dili: kullanıcı ne isterse (Türkçe, İngilizce, İspanyolca, Almanca, Rusça, Çince, Japonca); söylemediyse kullanıcının konuştuğu dil. Kayıt başka dildeyse terimleri özgün hâliyle parantezde ver. Başlıklar da not dilinde olsun.
 
@@ -55,6 +57,12 @@ Skill tool tanımazsa `~/.claude/skills/<ad>/SKILL.md` dosyasını oku.
 - Obsidian kasasına → `obsidian` skill'leri
 - Soru kartı: `kartlar.csv` (`soru;cevap`), Anki içe aktarır
 - Takvim, görev (ClickUp, Gmail): yalnızca kullanıcı isterse, önce göster ve onay al
+
+## Arama, kart, tekrar notu
+- "Hoca X'i ne zaman anlattı?": `scripts/ara.py <kelimeler>` (bütün derslerde, ders ve dakika verir).
+- Anki kartı: `kartlar.csv` dosyasını kendin yaz (`#separator:;` ve `#html:false` satırları, sonra `soru;cevap`) ya da `scripts/not.py <klasör> --tur kart`.
+- Haftalık tekrar: son 7 günün `not.md` dosyalarını oku, konuya göre birleştirip `~/dersler/ozet-<tarih>.md` yaz (ya da `scripts/not.py --son 7`).
+- Ödev ve yapılacaklar `- [ ]` işaret kutusu olarak yazılır.
 
 ## 7. Rapor
 Dosya yolları (`not.md`, `arastirma.md`), en önemli 3-5 madde, derste söylenenle kaynakların çeliştiği yerler, neyin kontrol edilmediği.

@@ -16,6 +16,9 @@ Agent skills for [Claude Code](https://claude.com/claude-code) (notes can also b
 ## Shortcuts
 `kisayol.sh` adds two GNOME shortcuts (`--kaldir` removes them): **Super+Shift+K** starts and stops a recording, **Super+Shift+I** marks the current moment so the notes list it first.
 
+## After the recording
+Transcription starts by itself, repeated screenshots are set aside, `ara.py <words>` searches every session, `not.py <dir> --tur kart` makes Anki cards and `not.py --son 7` writes a weekly review.
+
 ## Install
 ```bash
 git clone https://github.com/aliugur1/not-skills.git
