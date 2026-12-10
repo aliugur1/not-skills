@@ -25,7 +25,7 @@ Rozet 3+ karakterse (`1–2`) `<span class="no" style="font-size:34px">`.
 | `.kutu.puf` (yeşil) | ipucu, not |
 Hepsi `<div class="kutu sinav"><span class="bsl">Başlık</span>metin</div>`.
 
-| `.kutu.web` (gri noktalı) | yalnızca internetten gelen bilgi; kaynak bağlantısıyla |
+| `.kutu.web` (gri noktalı) | yalnızca internetten gelen bilgi; kaynak bağlantısıyla. "İnternetten ·" yazısını kutu kendisi ekler: `.bsl` içine yalnızca konuyu yaz |
 
 ## Ders kaydından gelenler
 - `<span class="zaman">[04:11]</span>`: kayıttaki an.

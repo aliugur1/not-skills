@@ -39,3 +39,19 @@ HOME="$tmp" PATH="$tmp/bin:$PATH" timeout 60 \
 elapsed=$(($(date +%s) - start))
 [ "$elapsed" -lt 10 ] || { echo "FAIL: kayit araci kapaninca betik ${elapsed} sn bekledi"; exit 1; }
 echo "ok: kayit araci kapaninca betik ${elapsed} sn icinde bitti"
+
+# --sure stops the recording by itself and exits cleanly.
+printf '#!/bin/sh\ntrap "exit 0" INT\nwhile :; do sleep 0.2; done\n' > "$tmp/bin/pw-record"
+start=$(date +%s)
+status=0
+HOME="$tmp" PATH="$tmp/bin:$PATH" timeout 60 \
+  "$repo/skills/ders-kayit/scripts/kaydet.sh" sureli --ekransiz --dokme --sure 0.05 >"$tmp/sure.log" 2>&1 || status=$?
+elapsed=$(($(date +%s) - start))
+[ "$status" -eq 0 ] && [ "$elapsed" -ge 3 ] && [ "$elapsed" -lt 10 ] && [ ! -f "$tmp/dersler/.aktif" ] ||
+  { echo "FAIL: --sure ile durma (cikis=$status, ${elapsed} sn)"; cat "$tmp/sure.log"; exit 1; }
+for bad in 0 -5 abc; do
+  ! HOME="$tmp" PATH="$tmp/bin:$PATH" timeout 5 \
+    "$repo/skills/ders-kayit/scripts/kaydet.sh" sureli --ekransiz --dokme --sure "$bad" >"$tmp/sure.log" 2>&1 &&
+    grep -q -- '--sure' "$tmp/sure.log" || { echo "FAIL: gecersiz sure kabul edildi: $bad"; exit 1; }
+done
+echo "ok: --sure kaydi kendiliginden durdurdu"
