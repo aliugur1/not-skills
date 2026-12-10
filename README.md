@@ -120,7 +120,7 @@ Claude olmadan da kayıt ve döküm alabilirsin:
 ~/.claude/skills/ders-kayit/scripts/dok.py ~/dersler/*python*/kayit-*.wav
 ```
 
-Çıktılar `~/dersler/<tarih>-<ad>/` altındadır.
+Çıktılar `~/dersler/<tarih>-<ad>/` altındadır (`DERS_KAYIT_ROOT=/yol` ile başka klasöre alınır; tüm betikler aynı değişkeni okur).
 
 ## Diğer yapay zekâlar
 
