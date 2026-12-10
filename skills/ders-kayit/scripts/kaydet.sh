@@ -1,17 +1,18 @@
 #!/usr/bin/env bash
 # Records what the speakers play until Ctrl+C.
-# Usage: kaydet.sh <name> [--ekransiz | --pencere] [--mikrofon] [--dil auto] [--dokme]
+# Usage: kaydet.sh <name> [--ekransiz | --pencere] [--mikrofon] [--dil auto] [--dokme] [--sure DK]
 #   --ekransiz  do not save the screen (it is saved on change by default)
 #   --pencere   save only the window that is active now, not the whole screen (or --pencere=ID)
 #   --mikrofon  also record your own voice, for meetings (use headphones)
 #   --dil       language spoken (default: detected), for the transcript written after you stop
 #   --dokme     do not transcribe automatically
+#   --sure      stop by itself after this many minutes
 set -euo pipefail
 here=$(dirname "$(readlink -f "$0")")
 name=ders
 # a leading option is not a name
 if [ $# -gt 0 ] && [[ $1 != -* ]]; then name=$1; shift; fi
-screen=1 mic=0 auto=1 lang=auto source=ekran
+screen=1 mic=0 auto=1 lang=auto source=ekran limit=
 while [ $# -gt 0 ]; do
   case $1 in
     --ekransiz) screen=0 ;;
@@ -20,6 +21,10 @@ while [ $# -gt 0 ]; do
     --mikrofon) mic=1 ;;
     --dokme) auto=0 ;;
     --dil) lang=${2:?--dil icin dil kodu gerekli}; shift ;;
+    --sure)
+      limit=${2:-}
+      [[ $limit =~ ^[0-9]+([.][0-9]+)?$ && $limit =~ [1-9] ]] || { echo "--sure icin dakika gerekli (0'dan buyuk)" >&2; exit 2; }
+      shift ;;
     *) echo "bilinmeyen secenek: $1" >&2; exit 2 ;;
   esac
   shift
@@ -92,5 +97,14 @@ if [ "$mic" = 1 ]; then
   echo "Mikrofon da kaydediliyor."
   pw-record --rate 16000 --channels 1 "$dir/mikrofon-$stamp.wav" 9>&- &
 fi
-systemd-inhibit --what=idle:sleep --why="ders kaydi" \
-  pw-record -P '{ stream.capture.sink=true }' --rate 16000 --channels 1 "$out" 9>&-
+record=(pw-record -P '{ stream.capture.sink=true }' --rate 16000 --channels 1 "$out")
+# --foreground keeps the recorder in this process group, so Ctrl+C and ac-kapat.sh still reach it
+[ -z "$limit" ] || record=(timeout --foreground -s INT "${limit}m" "${record[@]}")
+status=0
+systemd-inhibit --what=idle:sleep --why="ders kaydi" "${record[@]}" 9>&- || status=$?
+if [ -n "$limit" ] && [ "$status" = 124 ]; then # the time limit, not a failure
+  echo "Sure doldu ($limit dk), kayit durduruldu."
+  notify-send "ders-kayit" "Sure doldu, kayit durduruldu." 2>/dev/null || true
+else
+  exit "$status"
+fi

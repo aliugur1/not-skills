@@ -50,6 +50,8 @@ cd ~/.claude/skills/ders-kayit/scripts
 
 ## Kayıt nasıl çalışır?
 
+- `kaydet.sh <ad> --sure 60`: 60 dakika sonra kayıt kendiliğinden durur ve döküm başlar. Video bitince otomatik açılan sonraki videonun kayda girmesini önler.
+
 Mikrofonla odayı dinlemez, toplantıya bot sokmaz. PipeWire'ın hoparlör çıkışını (monitor) doğrudan kaydeder:
 
 - Zoom, Meet, Teams, YouTube veya ders portalı fark etmez; sesi duyuyorsan kaydedilir.

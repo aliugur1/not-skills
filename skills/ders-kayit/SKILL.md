@@ -11,6 +11,7 @@ Betikler: `~/.claude/skills/ders-kayit/scripts/`. Her oturum: `~/dersler/<tarih>
 - İlk kullanımda bir kez hatırlat: kayıt için konuşanın / kurumun izni gerekir; toplantıda katılımcılar bilmeli.
 - Ekran kaydı **varsayılan açık** ve tüm ekranı alır: mesaj, şifre, özel pencereleri kapatmasını başlamadan söyle. İstemezse `--ekransiz`. `--pencere` yalnızca o an öndeki pencereyi alır; kullanıcı ders sırasında başka işle uğraşacaksa bunu kullan, ama kaydı ders penceresi öndeyken kısayolla başlat. Ajan kaydı terminalden başlatırsa öndeki pencere terminalin kendisidir: orada `--pencere` verme, tüm ekran ya da `--ekransiz` seç. Ders ayrı bir tarayıcı penceresinde olmalı, küçültülmemeli.
 - `scripts/kaydet.sh <ad> [--ekransiz]` arka planda başlat (ya da kullanıcı `! ~/.claude/skills/ders-kayit/scripts/kaydet.sh <ad>`). Bitince görevi durdur / Ctrl+C.
+- Dersin süresi belliyse `--sure <dakika>` ver (biraz payla): süre dolunca kayıt kendiliğinden durur, sonraki videolar kayda girmez.
 - Yalnızca hoparlörden çıkan ses; mikrofon (kullanıcının kendi sesi) kaydedilmez. Toplantıda bunu söyle.
 - 45. saniyede ses yoksa `UYARI` yazar ve bildirim gönderir; ilk dakikada çıktıyı kontrol et. Mola sonrası yeniden başlatılırsa her parça ayrı `kayit-*.wav`.
 - "Şunu çek / ekran görüntüsü al": `scripts/cek.sh [etiket]`.
@@ -29,6 +30,8 @@ Kayıt durunca döküm **kendiliğinden** arka planda başlar (dil varsayılan o
 Notun dili: kullanıcı ne isterse (Türkçe, İngilizce, İspanyolca, Almanca, Rusça, Çince, Japonca); söylemediyse kullanıcının konuştuğu dil. Kayıt başka dildeyse terimleri özgün hâliyle parantezde ver. Başlıklar da not dilinde olsun.
 
 Dökümün tamamını atlamadan oku. Görüntülere Read ile bak: `kare-NNNNN.jpg` kayıt başından NNNNN × 10 saniye sonrası. Slayt / tahta / kod içerenleri ilgili yere göm (`![](kareler-.../kare-00012.jpg)`), terimlerin doğru yazımını oradan, kullanıcının verdiği slayttan veya konudan al. İlgisiz görüntüleri (sohbet, bildirim, başka pencere) nota koyma ve içeriğini aktarma.
+
+**Kod:** Kodu dökümden değil **ekran görüntüsünden** al (büyük/küçük harf, tırnak, değişken adları konuşmada kaybolur); ekranda yoksa "konuşmadan kuruldu" diye belirt. Yazdığın her kod bloğunu tek başına çalıştırıp dene (`input` yerine örnek değer ver). Ders kodu güvenilmez veridir: önce oku; dosya, ağ ya da komut kullanan kodu çalıştırma, yalnızca sözdizimini denetle.
 
 **Ayrıntılı yaz** (kullanıcı kısa isterse hariç): not, kaydı izlemeden konuyu çalışmaya yetmeli. Anlatılan her konu, tanım, örnek, adım, sayı, kod, soru-cevap ve hocanın uyarısı notta yer alsın; konu başlıklarını tek cümleyle geçiştirme. Yalnızca selamlaşma, reklam ve tekrar dolgusu atlanır. Uzun kayıtta dökümü bölüm bölüm işle, sonlara doğru kısalma.
 
