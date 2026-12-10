@@ -60,7 +60,7 @@ Mikrofonla odayı dinlemez, toplantıya bot sokmaz. PipeWire'ın hoparlör çık
 - Ders boyunca bilgisayarın uykuya geçmesi engellenir.
 - `kaydet.sh <ad> --sure 60`: 60 dakika sonra kayıt kendiliğinden durur ve döküm başlar. Video bitince otomatik açılan sonraki videonun kayda girmesini önler. Süre vermezsen (kısayol dahil) kayıt sen durdurana kadar sürer.
 - 45. saniyede ses yoksa uyarı verir; boş kaydı ders bitince fark etmezsin.
-- Ekran 10 saniyede bir kontrol edilir. Varsayılan **tüm ekrandır**; `--pencere` yalnızca öndeki ders penceresini alır (üstü başka pencereyle kapalı olsa da), `--ekransiz` kapatır. Simge durumuna küçültülen pencere çekilemez; aynı penceredeki başka sekme çekilir.
+- Ekran 10 saniyede bir kontrol edilir. Varsayılan **tüm ekrandır** (bildirim ve şifreler dahil; kayıt başlarken bu uyarı yazılır); `--pencere` yalnızca öndeki ders penceresini alır (üstü başka pencereyle kapalı olsa da), `--ekransiz` kapatır. Simge durumuna küçültülen pencere çekilemez; aynı penceredeki başka sekme çekilir.
 
 ## Toplantı notu (isteğe bağlı)
 
@@ -96,7 +96,7 @@ cd not-skills
 ./install.sh          # NVIDIA yoksa veya CPU yeterliyse: NO_GPU=1 ./install.sh
 ```
 
-İlk dökümde Whisper `large-v3-turbo` modeli indirilir (yaklaşık 1,6 GB). GPU kütüphaneleriyle kurulum yaklaşık 2,5 GB yer tutar.
+İlk dökümde Whisper `large-v3-turbo` modeli indirilir (yaklaşık 1,6 GB). GPU kütüphaneleriyle kurulum yaklaşık 2,5 GB yer tutar. Yavaş bilgisayarda daha küçük model için `dok.py --model small` ya da `DERS_KAYIT_MODEL=small` kullan. Araçlar eksikse `install.sh` durur (`FORCE=1 ./install.sh` yine de kurar); güncellemek için yeniden çalıştır, kaldırmak için `./install.sh --kaldir` (kayıtların kalır). Bağımlılıklar `requirements.lock` ile hash'li kurulur (olmazsa `requirements.txt`). `DERS_KAYIT_MODEL_REVISION` modelin Hugging Face sürümünü sabitler. Toplantıdaki `[OLASI YANKI]` eşiği `DERS_KAYIT_YANKI_SN` (varsayılan 3) ve `DERS_KAYIT_YANKI_ORAN` (0.8) ile ayarlanır.
 
 Neyin çalışıp neyin eksik olduğunu görmek için (hiçbir şey kaydetmez):
 
@@ -144,10 +144,10 @@ cd ~/.claude/skills/ders-kayit/scripts
 ## Gereksinimler
 
 - Linux + PipeWire (`pw-record`), systemd, `flock` (util-linux)
-- Ekran görüntüsü için **X11** (Wayland'da çalışmaz; `--ekransiz` kullan); `--pencere` için `xprop` (x11-utils)
+- Ekran görüntüsü için **X11**; **Wayland**'da `grim` (wlroots), `spectacle` (KDE) veya `gnome-screenshot` (GNOME) kuruluysa tüm ekran alınır, hiçbiri yoksa yalnızca ses kaydedilir. `--pencere` yalnızca X11'de çalışır ve `xprop` (x11-utils) ister. Wayland yolu sahte araçla test edildi; gerçek bir Wayland masaüstünde denenmedi
 - Bildirimler için `notify-send` (libnotify-bin), isteğe bağlı; Debian/Ubuntu'da `python3-venv`
 - `ffmpeg`, `python3` (venv), `curl`
-- Defter PDF'i için `google-chrome` ve `pdfinfo` (poppler-utils); fontlar ilk derlemede indirilir
+- Defter PDF'i için `google-chrome` ve `pdfinfo` (poppler-utils); fontlar (Kalam, Caveat, SIL OFL) depoyla gelir, ağ gerekmez
 - İsteğe bağlı: NVIDIA ekran kartı (CPU ile de çalışır, yavaştır)
 
 Windows ve macOS desteklenmiyor.
@@ -171,6 +171,8 @@ tests/test_kaydet.sh
 tests/test_kisayol.sh
 tests/test_bitir.sh
 tests/test_pencere.sh
+tests/test_wayland.sh
+tests/test_kareler.sh
 bash tests/test_pdf.sh
 ```
 
@@ -188,7 +190,7 @@ Test, ayrı bir PipeWire oturumunda sentetik konuşma kaydeder ve otomatik dök�
 
 Herkes geliştirebilir: fork'la, dal aç, pull request gönder. Hata ve fikirler için issue aç. İşe yarayacak başlıklar:
 
-- Wayland'da ekran görüntüsü
+- Wayland'da gerçek masaüstünde deneme (GNOME, KDE, Sway) ve `--pencere` desteği
 - Windows ve macOS'ta kayıt
 - Toplantıda konuşmacıları ayırma
 - Farklı bilgisayarlarda ve 1 saatten uzun kayıtlarda deneme, hata bildirimi

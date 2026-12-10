@@ -1,7 +1,14 @@
 """Build notebook: python3 build.py [c|java|verilog|python|plain] [out.pdf]
 Joins head.html + p1.html, p2.html, ... + closing tags; highlights <pre class="kod" data-t="Title">raw code</pre>;
 writes notlar.html and prints it to PDF with headless Chrome. Run inside the project folder."""
-import re, html, glob, shutil, subprocess, sys, os
+import glob
+import html
+import os
+import re
+import shutil
+import subprocess
+import sys
+
 LANG = sys.argv[1] if len(sys.argv) > 1 else 'plain'
 OUT = sys.argv[2] if len(sys.argv) > 2 else 'Defter.pdf'
 KWS = {
@@ -24,18 +31,24 @@ def hl(src, title):
             return '\x00' + ''.join(chr(65 + int(d)) for d in str(len(toks) - 1)) + '\x01'
         return f
     h = re.sub(CMT, keep('c'), h)
-    h = re.sub(r'/\*.*?\*/', keep('c'), h, flags=re.S)
+    h = re.sub(r'/\*.*?\*/', keep('c'), h, flags=re.DOTALL)
     h = re.sub(r'"[^"\n]*"', keep('t'), h)
-    if LANG == 'c': h = re.sub(r'^(#\w+)', r'<span class="k">\1</span>', h, flags=re.M)
+    if LANG == 'c': h = re.sub(r'^(#\w+)', r'<span class="k">\1</span>', h, flags=re.MULTILINE)
     h = re.sub(KW, r'<span class="k">\1</span>', h)
     if LANG != 'plain': h = re.sub(r'(?<![\w"#&;])(\d+(\.\d+)?)\b', r'<span class="n">\1</span>', h)
     h = re.sub(r'\x00([A-J]+)\x01', lambda m: toks[int(''.join(str(ord(c) - 65) for c in m.group(1)))], h)
     return '<pre class="kod">' + ('<span class="ba">%s</span>' % title if title else '') + h + '</pre>'
 
 parts = sorted(glob.glob('p[0-9]*.html'), key=lambda f: int(re.findall(r'\d+', f)[0]))
-s = open('head.html', encoding='utf8').read() + ''.join(open(p, encoding='utf8').read() for p in parts) + '\n</main></body></html>\n'
-s = re.sub(r'<pre class="kod"(?: data-t="([^"]*)")?>(.*?)</pre>', lambda m: hl(m.group(2), m.group(1)), s, flags=re.S)
-open('notlar.html', 'w', encoding='utf8').write(s)
+def read(path):
+    with open(path, encoding='utf8') as f:
+        return f.read()
+
+
+s = read('head.html') + ''.join(read(p) for p in parts) + '\n</main></body></html>\n'
+s = re.sub(r'<pre class="kod"(?: data-t="([^"]*)")?>(.*?)</pre>', lambda m: hl(m.group(2), m.group(1)), s, flags=re.DOTALL)
+with open('notlar.html', 'w', encoding='utf8') as f:
+    f.write(s)
 CHROME = next((c for c in ('google-chrome', 'chromium', 'chromium-browser') if shutil.which(c)), None)
 if not CHROME:
     sys.exit('google-chrome veya chromium gerekli')
@@ -48,5 +61,5 @@ def missing_images(page):
 
 print('parts:', parts, '| pdf:', OUT)
 print('kayip gorsel:', missing_images(s) or 0)
-print((subprocess.run(['pdfinfo', OUT], capture_output=True, text=True).stdout.split('Pages:')[1].split('\n')[0].strip() if shutil.which('pdfinfo') else '? (pdfinfo yok)'), 'pages;',
+print((subprocess.run(['pdfinfo', OUT], capture_output=True, text=True, check=False).stdout.split('Pages:')[1].split('\n')[0].strip() if shutil.which('pdfinfo') else '? (pdfinfo yok)'), 'pages;',
       'TODO|FIXME:', len(re.findall('TODO|FIXME', s)), '| stray placeholders:', s.count('\x00'))

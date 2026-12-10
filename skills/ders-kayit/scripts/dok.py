@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Transcribe an audio/video file to timestamped text. Usage: dok.py FILE... [--dil tr|en|es|de|ru|zh|ja|auto]
+"""Transcribe an audio/video file to timestamped text. Usage: dok.py FILE... [--dil tr|en|es|de|ru|zh|ja|auto] [--model NAME]
+
+The model is large-v3-turbo; --model (or DERS_KAYIT_MODEL) picks another faster-whisper
+model, for example "small" on a slow computer.
 
 A kayit-*.wav with a mikrofon-*.wav next to it (a meeting) is written as one
 transcript, with each line marked as the user's (BEN) or the others' (KARSI).
@@ -10,9 +13,10 @@ import difflib
 import heapq
 import os
 import sys
-from tempfile import NamedTemporaryFile
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
+DEFAULT_MODEL = "large-v3-turbo"
 LANGUAGES = ("tr", "en", "es", "de", "ru", "zh", "ja", "auto")
 VENV = Path(__file__).resolve().parent.parent / ".venv"
 if Path(sys.prefix) != VENV:
@@ -36,10 +40,22 @@ def clock(seconds):
     return f"{s // 3600:02}:{s % 3600 // 60:02}:{s % 60:02}"
 
 
-def load_model(device, compute):
+class ModelDownloadError(Exception):
+    """The model could not be fetched; a different device would not help."""
+
+
+def load_model(name, device, compute):
     from faster_whisper import WhisperModel
 
-    return WhisperModel("large-v3-turbo", device=device, compute_type=compute)
+    # DERS_KAYIT_MODEL_REVISION pins the Hugging Face commit of the model (default: latest)
+    revision = os.environ.get("DERS_KAYIT_MODEL_REVISION") or None
+    try:
+        return WhisperModel(name, device=device, compute_type=compute, revision=revision)
+    except OSError as err:
+        # faster-whisper raises OSError (or a Hugging Face error) when the download fails
+        if device == "cpu" or "huggingface" in f"{type(err).__module__}{err}".lower():
+            raise ModelDownloadError(f"{name} modeli yuklenemedi (indirme, disk alani veya izin?): {err}") from err
+        raise
 
 
 def segments_of(model, path, language):
@@ -67,8 +83,13 @@ def without_paired_mics(paths):
     return [path for path in paths if path not in paired]
 
 
-def is_echo(start, text, others, window=3, ratio=0.8):
-    """Flag a possible echo, leaving short acknowledgements unmarked."""
+def is_echo(start, text, others, window=None, ratio=None):
+    """Flag a possible echo, leaving short acknowledgements unmarked.
+
+    The thresholds were tuned on one computer; DERS_KAYIT_YANKI_SN and DERS_KAYIT_YANKI_ORAN change them.
+    """
+    window = float(os.environ.get("DERS_KAYIT_YANKI_SN", 3)) if window is None else window
+    ratio = float(os.environ.get("DERS_KAYIT_YANKI_ORAN", 0.8)) if ratio is None else ratio
     if len(text) < 15:
         return False
     return any(
@@ -111,38 +132,47 @@ def transcribe(model, path, language):
     if marks:
         lines = heapq.merge(lines, marks, key=lambda line: line[0])
     out = path.with_suffix(".dokum.txt")
-    temp = NamedTemporaryFile(
+    with NamedTemporaryFile(
         mode="w", encoding="utf-8", dir=out.parent, prefix=f".{out.name}.", delete=False
-    )
-    pending = Path(temp.name)
-    try:
-        with temp:
+    ) as temp:
+        pending = Path(temp.name)
+        try:
             for start, text in lines:
                 temp.write(f"[{clock(start)}] {text}\n")
-        pending.replace(out)
-    finally:
-        pending.unlink(missing_ok=True)
+            temp.close()
+            pending.replace(out)
+        finally:
+            pending.unlink(missing_ok=True)
     return out
 
 
-def transcribe_all(paths, language, device, compute):
-    model = load_model(device, compute)
+def transcribe_all(paths, language, device, compute, model_name, done):
+    model = load_model(model_name, device, compute)
     for path in without_paired_mics(paths):
-        print(transcribe(model, path, language), flush=True)
+        if path not in done:  # a CPU retry must not redo the files the GPU finished
+            print(transcribe(model, path, language), flush=True)
+            done.add(path)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("files", type=Path, nargs="+")
     parser.add_argument("--dil", default="tr", choices=LANGUAGES)
+    parser.add_argument("--model", default=os.environ.get("DERS_KAYIT_MODEL") or DEFAULT_MODEL)
     args = parser.parse_args()
     load_cuda_libs()
     job = (args.files, args.dil)
+    done = set()
     try:
-        transcribe_all(*job, "cuda", "int8_float16")
+        transcribe_all(*job, "cuda", "int8_float16", args.model, done)
+    except ModelDownloadError as err:
+        sys.exit(str(err))
     except (RuntimeError, ValueError, OSError) as err:
         print(f"GPU ile dokum basarisiz ({type(err).__name__}: {err}); CPU ile yeniden deneniyor", file=sys.stderr)
-        transcribe_all(*job, "cpu", "int8")
+        try:
+            transcribe_all(*job, "cpu", "int8", args.model, done)
+        except ModelDownloadError as err:
+            sys.exit(str(err))
 
 
 if __name__ == "__main__":

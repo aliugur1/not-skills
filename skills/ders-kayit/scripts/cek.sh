@@ -2,7 +2,11 @@
 # One screenshot in the active session, or the newest session between recordings.
 # Usage: cek.sh [label]
 set -euo pipefail
-[ "${XDG_SESSION_TYPE:-}" != wayland ] || { echo "Wayland'da ekran goruntusu alinamiyor." >&2; exit 1; }
+here=$(dirname "$(readlink -f "$0")")
+"$here/ekran-yakala.sh" --var || {
+  echo "Ekran goruntusu alinamiyor (Wayland icin grim, spectacle veya gnome-screenshot kur)." >&2
+  exit 1
+}
 root="${DERS_KAYIT_ROOT:-$HOME/dersler}"
 state="$root/.aktif"
 dir=
@@ -22,6 +26,5 @@ if [ -z "$dir" ]; then
 fi
 [ -n "$dir" ] || { echo "Ekran goruntusu icin kayit klasoru bulunamadi: $root" >&2; exit 1; }
 out="$dir/ekran-$(date +%H%M%S)${1:+-$1}.jpg"
-ffmpeg -hide_banner -loglevel error -nostdin -f x11grab -i "$DISPLAY" \
-  -frames:v 1 -update 1 -q:v 3 "$out"
+"$here/ekran-yakala.sh" "$out" 100000
 echo "$out"

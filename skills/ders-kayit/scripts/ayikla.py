@@ -19,14 +19,14 @@ def thumbnail(path):
 
 def similar(a, b, changed):
     """True when only a small share of pixels differ noticeably."""
-    different = sum(abs(x - y) > 25 for x, y in zip(a, b))
+    different = sum(abs(x - y) > 25 for x, y in zip(a, b, strict=False))
     return different / len(a) < changed
 
 
 def redundant(paths, read, changed):
     """Paths that look like the one after them. The last of a run is the most complete."""
     thumbs = [read(path) for path in paths]
-    return [path for path, a, b in zip(paths, thumbs, thumbs[1:]) if similar(a, b, changed)]
+    return [path for path, a, b in zip(paths, thumbs, thumbs[1:], strict=False) if similar(a, b, changed)]
 
 
 def main():

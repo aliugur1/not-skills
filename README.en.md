@@ -27,9 +27,9 @@ Transcription starts by itself, repeated screenshots are set aside, `ara.py <wor
 ```bash
 git clone https://github.com/aliugur1/not-skills.git
 cd not-skills
-./install.sh            # without NVIDIA: NO_GPU=1 ./install.sh
+./install.sh            # without NVIDIA: NO_GPU=1 ./install.sh; FORCE=1 installs despite missing tools; ./install.sh --kaldir removes it
 ```
-Needs PipeWire, systemd, `flock` (util-linux), ffmpeg, python3, curl; X11 for screenshots (`xprop` for `--pencere`); `python3-venv` on Debian/Ubuntu; google-chrome and poppler-utils for PDFs.
+Needs PipeWire, systemd, `flock` (util-linux), ffmpeg, python3, curl; screenshots on X11, or on Wayland with `grim`, `spectacle` or `gnome-screenshot` (tested with a fake tool only, not on a real Wayland desktop; `--pencere` is X11-only and needs `xprop`); `python3-venv` on Debian/Ubuntu; google-chrome and poppler-utils for PDFs.
 
 Check your setup (records nothing): `~/.claude/skills/ders-kayit/scripts/kontrol.sh`
 
@@ -46,7 +46,7 @@ Use headphones in meetings. `claude`, `codex` and `gemini` send the transcript t
 Get permission before recording anyone, and tell meeting participants. Do not share other people's lecture content. You are responsible for how you use it.
 
 ## Contributing
-Pull requests welcome; run `python3 -m unittest discover -s tests` and every `tests/test_*.sh` (`kaydet`, `kisayol`, `bitir`, `pencere`) first. Never attach recordings or other people's content to issues or PRs.
+Pull requests welcome; run `python3 -m unittest discover -s tests` and every `tests/test_*.sh` (`kaydet`, `kisayol`, `bitir`, `pencere`, `wayland`, `kareler`) first. Never attach recordings or other people's content to issues or PRs.
 
 Run `bash tests/test_pdf.sh` with Chrome or Chromium and Poppler to check that a sample notebook renders as one page and that its text and code are present.
 

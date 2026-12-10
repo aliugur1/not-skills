@@ -1,2 +1,2 @@
-nvidia-cublas-cu12
-nvidia-cudnn-cu12==9.*
+nvidia-cublas-cu12>=12,<13
+nvidia-cudnn-cu12>=9,<10
