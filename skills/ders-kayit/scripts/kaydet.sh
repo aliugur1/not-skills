@@ -2,7 +2,7 @@
 # Records what the speakers play until Ctrl+C.
 # Usage: kaydet.sh <name> [--ekransiz | --pencere] [--mikrofon] [--dil auto] [--dokme]
 #   --ekransiz  do not save the screen (it is saved on change by default)
-#   --pencere   save only the window that is active now, not the whole screen
+#   --pencere   save only the window that is active now, not the whole screen (or --pencere=ID)
 #   --mikrofon  also record your own voice, for meetings (use headphones)
 #   --dil       language spoken (default: detected), for the transcript written after you stop
 #   --dokme     do not transcribe automatically
@@ -16,6 +16,7 @@ while [ $# -gt 0 ]; do
   case $1 in
     --ekransiz) screen=0 ;;
     --pencere) source=pencere ;;
+    --pencere=*) source="pencere:${1#*=}" ;;
     --mikrofon) mic=1 ;;
     --dokme) auto=0 ;;
     --dil) lang=${2:?--dil icin dil kodu gerekli}; shift ;;
