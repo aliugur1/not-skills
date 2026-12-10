@@ -46,7 +46,7 @@ Use headphones in meetings. `claude`, `codex` and `gemini` send the transcript t
 Get permission before recording anyone, and tell meeting participants. Do not share other people's lecture content. You are responsible for how you use it.
 
 ## Contributing
-Pull requests welcome; run `python3 -m unittest discover -s tests` and every `tests/test_*.sh` (`kaydet`, `kisayol`, `bitir`, `pencere`, `wayland`) first. Never attach recordings or other people's content to issues or PRs.
+Pull requests welcome; run `python3 -m unittest discover -s tests` and every `tests/test_*.sh` (`kaydet`, `kisayol`, `bitir`, `pencere`, `wayland`, `kareler`) first. Never attach recordings or other people's content to issues or PRs.
 
 Run `bash tests/test_pdf.sh` with Chrome or Chromium and Poppler to check that a sample notebook renders as one page and that its text and code are present.
 

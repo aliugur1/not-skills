@@ -30,6 +30,8 @@ jobs:
         run: tests/test_bitir.sh
       - name: Wayland screenshot tool
         run: tests/test_wayland.sh
+      - name: Screenshots stay on the clock
+        run: tests/test_kareler.sh
       - name: Window-only capture
         run: tests/test_pencere.sh
       - name: Render and inspect a notebook PDF

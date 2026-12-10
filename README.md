@@ -172,6 +172,7 @@ tests/test_kisayol.sh
 tests/test_bitir.sh
 tests/test_pencere.sh
 tests/test_wayland.sh
+tests/test_kareler.sh
 bash tests/test_pdf.sh
 ```
 

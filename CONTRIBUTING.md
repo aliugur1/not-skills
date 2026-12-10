@@ -4,7 +4,7 @@ Pull request ve issue açabilirsin. Büyük bir değişiklikten önce issue aç�
 
 ```bash
 python3 -m unittest discover -s tests          # model ve ses gerekmez
-for t in kaydet kisayol bitir pencere wayland; do tests/test_$t.sh; done
+for t in kaydet kisayol bitir pencere wayland kareler; do tests/test_$t.sh; done
 bash tests/test_pdf.sh                          # Chrome/Chromium + poppler-utils
 ruff check .                                    # ruff.toml
 shellcheck -S warning -x install.sh tests/*.sh skills/*/scripts/*.sh

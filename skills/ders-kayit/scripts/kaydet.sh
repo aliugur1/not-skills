@@ -99,6 +99,9 @@ if [ "$screen" = 1 ] && [ "$source" = pencere ]; then
     source="pencere:$window"
   fi
 fi
+# frames are timed against this moment (see kareler.sh)
+KAYIT_T0=$(date +%s.%N)
+export KAYIT_T0
 if [ "$screen" = 1 ]; then
   "$here/kareler.sh" "$source" "$dir/kareler-$stamp" 9>&- &
 fi

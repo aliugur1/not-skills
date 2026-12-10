@@ -13,3 +13,4 @@
 - `requirements.lock` (hash'li); `install.sh` önce onu dener, olmazsa `requirements.txt`'e döner.
 - `DERS_KAYIT_MODEL_REVISION` ile model sürümü sabitlenebilir; yankı eşikleri `DERS_KAYIT_YANKI_SN` ve `DERS_KAYIT_YANKI_ORAN` ile ayarlanır.
 - CI: Actions commit SHA'sına sabitlendi; gerçek ses/döküm testi haftalık da çalışıyor.
+- Ekran görüntüleri artık saate göre çekiliyor: her çekim süresi bir sonrakine eklenip `kare-NNNNN × 10 sn` hesabını kaydırmıyor (uzun kayıtta dakikalarca sapabiliyordu). Yavaş çekimde atlanan numaralar boş bırakılır, zaman damgası doğru kalır.
