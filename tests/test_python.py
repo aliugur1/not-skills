@@ -29,12 +29,14 @@ search, frames = load("ara"), load("ayikla")
 
 
 class FakeModel:
-    def __init__(self, tracks):
+    def __init__(self, tracks, duration=1000):
         self.tracks = tracks
+        self.duration = duration
 
     def transcribe(self, path, **_):
         rows = self.tracks[Path(path).name]
-        return [SimpleNamespace(start=t, text=f" {text} ") for t, text in rows], None
+        info = SimpleNamespace(duration=self.duration)
+        return [SimpleNamespace(start=t, text=f" {text} ") for t, text in rows], info
 
 
 class Folder(unittest.TestCase):
@@ -74,6 +76,12 @@ class MarksTest(Folder):
              "[00:01:05] ISARET: sinavda cikar", "[00:01:30] c"],
         )
 
+    def test_lines_after_the_audio_ends_are_dropped(self):
+        audio = self.write("kayit-1.wav")
+        model = FakeModel({audio.name: [(2, "real"), (40, "invented")]}, duration=36)
+        text = dok.transcribe(model, audio, "en").read_text(encoding="utf-8")
+        self.assertEqual(text, "[00:00:02] real\n")
+
     def test_failed_transcription_preserves_previous_output(self):
         audio = self.write("kayit-1.wav")
         original = "[00:00:00] Önceki tam döküm\n"
@@ -84,7 +92,7 @@ class MarksTest(Folder):
                 def segments():
                     yield SimpleNamespace(start=0, text="Eksik döküm")
                     raise RuntimeError("transcription interrupted")
-                return segments(), None
+                return segments(), SimpleNamespace(duration=1000)
 
         with self.assertRaisesRegex(RuntimeError, "interrupted"):
             dok.transcribe(InterruptedModel(), audio, "tr")
