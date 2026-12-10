@@ -8,8 +8,9 @@
 #   --dokme     do not transcribe automatically
 set -euo pipefail
 here=$(dirname "$(readlink -f "$0")")
-name=${1:-ders}
-shift || true
+name=ders
+# a leading option is not a name
+if [ $# -gt 0 ] && [[ $1 != -* ]]; then name=$1; shift; fi
 screen=1 mic=0 auto=1 lang=auto source=ekran
 while [ $# -gt 0 ]; do
   case $1 in
@@ -75,6 +76,9 @@ if [ "$screen" = 1 ] && [ "$source" = pencere ]; then
   window=$(xprop -root _NET_ACTIVE_WINDOW 2>/dev/null | grep -o '0x[0-9a-f]*' | head -1 || true)
   if [ -z "$window" ] || [ "$window" = 0x0 ]; then
     echo "UYARI: aktif pencere bulunamadi; ekran goruntusu alinmiyor."
+    screen=0
+  elif [ -n "${WINDOWID:-}" ] && [ "$((window))" = "$WINDOWID" ]; then
+    echo "UYARI: aktif pencere bu terminal; ekran goruntusu alinmiyor. Kaydi ders penceresindeyken kisayolla baslat."
     screen=0
   else
     source="pencere:$window"

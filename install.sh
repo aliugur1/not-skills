@@ -9,6 +9,8 @@ check_tools() {
   for tool in python3 ffmpeg pw-record systemd-inhibit flock pdfinfo curl; do
     command -v "$tool" >/dev/null || { echo "eksik: $tool"; missing=1; }
   done
+  python3 -c "import ensurepip, venv" 2>/dev/null || { echo "eksik: python3-venv"; missing=1; }
+  command -v xprop >/dev/null || echo "eksik: xprop (x11-utils), --pencere calismaz"
   command -v google-chrome >/dev/null || command -v chromium >/dev/null ||
     command -v chromium-browser >/dev/null || { echo "eksik: google-chrome veya chromium"; missing=1; }
   [ "$missing" = 0 ] || echo "Eksik araclar ilgili ozellikleri calismaz hale getirir (README: Gereksinimler)."

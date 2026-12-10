@@ -13,7 +13,7 @@ say() {
 running() {
   [ -f "$state" ] || return 1
   { read -r dir; read -r stamp; read -r _; read -r pid; } < "$state"
-  kill -0 "$pid" 2>/dev/null
+  kill -0 "$pid" 2>/dev/null && grep -q kaydet.sh "/proc/$pid/cmdline" 2>/dev/null # not a reused pid
 }
 
 stop() {

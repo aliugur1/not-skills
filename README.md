@@ -143,7 +143,8 @@ cd ~/.claude/skills/ders-kayit/scripts
 ## Gereksinimler
 
 - Linux + PipeWire (`pw-record`), systemd, `flock` (util-linux)
-- Ekran görüntüsü için **X11** (Wayland'da çalışmaz; `--ekransiz` kullan)
+- Ekran görüntüsü için **X11** (Wayland'da çalışmaz; `--ekransiz` kullan); `--pencere` için `xprop` (x11-utils)
+- Bildirimler için `notify-send` (libnotify-bin), isteğe bağlı; Debian/Ubuntu'da `python3-venv`
 - `ffmpeg`, `python3` (venv), `curl`
 - Defter PDF'i için `google-chrome` ve `pdfinfo` (poppler-utils); fontlar ilk derlemede indirilir
 - İsteğe bağlı: NVIDIA ekran kartı (CPU ile de çalışır, yavaştır)
