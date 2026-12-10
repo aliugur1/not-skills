@@ -21,7 +21,9 @@ stamp=$(date +%H%M%S)
 out="$dir/kayit-$stamp.wav"
 
 warn_if_silent() {
-  sleep 45
+  # one-second steps, so stopping early never leaves a long sleep behind
+  local second
+  for second in {1..45}; do sleep 1; done
   local max
   max=$(ffmpeg -hide_banner -i "$out" -af volumedetect -f null - 2>&1 |
     awk '/max_volume/ {print $(NF-1)}')
@@ -32,13 +34,16 @@ warn_if_silent() {
   fi
 }
 
+warn_pid=
 stop_helpers() {
+  [ -z "$warn_pid" ] || kill -TERM "$warn_pid" 2>/dev/null || true
   kill -INT $(jobs -p) 2>/dev/null || true
   wait 2>/dev/null || true
 }
 trap stop_helpers EXIT
 echo "Kayit: $out  (bitirmek icin Ctrl+C)"
 warn_if_silent &
+warn_pid=$!
 if [ "$screen" = 1 ] && [ "${XDG_SESSION_TYPE:-}" = wayland ]; then
   echo "UYARI: Wayland'da ekran goruntusu alinamiyor; yalnizca ses kaydediliyor."
   screen=0
