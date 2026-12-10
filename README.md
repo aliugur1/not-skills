@@ -36,9 +36,10 @@ GNOME dışındaki masaüstlerinde `ac-kapat.sh` ve `isaretle.sh` betiklerini ke
 
 ## Ders bitince ve sonrasında
 
-- Kaydı durdurunca döküm kendiliğinden başlar, bitince bildirim gelir (`--dokme` kapatır, `--dil en` dili seçer).
+- Kaydı durdurunca döküm kendiliğinden başlar, bitince bildirim gelir (`--dokme` kapatır, dil kendiliğinden algılanır, `--dil en` ile sabitleyebilirsin).
+- Kaydın dili ne olursa olsun not istediğin dilde çıkar: İngilizce videodan Türkçe not için "notu Türkçe çıkar" demen yeterli.
 - Birbirinin tekrarı olan ekran görüntüleri `elenen/` klasörüne ayrılır; hiçbir şey silinmez.
-- Toplantıda hoparlörden mikrofona sızan tekrar satırlar dökümden çıkarılır.
+- Toplantı dökümünde olası yankılar `[OLASI YANKI]` etiketiyle işaretlenir ve satırlar korunur.
 
 ```bash
 cd ~/.claude/skills/ders-kayit/scripts
@@ -141,7 +142,7 @@ cd ~/.claude/skills/ders-kayit/scripts
 
 ## Gereksinimler
 
-- Linux + PipeWire (`pw-record`), systemd
+- Linux + PipeWire (`pw-record`), systemd, `flock` (util-linux)
 - Ekran görüntüsü için **X11** (Wayland'da çalışmaz; `--ekransiz` kullan)
 - `ffmpeg`, `python3` (venv), `curl`
 - Defter PDF'i için `google-chrome` ve `pdfinfo` (poppler-utils); fontlar ilk derlemede indirilir

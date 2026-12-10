@@ -17,6 +17,11 @@ export HOME="$tmp" PATH="$tmp/bin:$PATH" XDG_SESSION_TYPE=wayland
 for _ in {1..50}; do ls "$tmp"/dersler/*-test/*.dokum.txt >/dev/null 2>&1 && break; sleep 0.2; done
 grep -q -- '--dil en' "$tmp/dok.args" || { echo "FAIL: dokum baslamadi"; exit 1; }
 
+rm "$tmp/dok.args" "$tmp"/dersler/*-test/*.dokum.txt
+# with no --dil (the keyboard shortcut) the language must be detected, not assumed
+"$tmp/scripts/kaydet.sh" test3 >/dev/null 2>&1 || true
+for _ in {1..50}; do [ -f "$tmp/dok.args" ] && break; sleep 0.2; done
+grep -q -- '--dil auto' "$tmp/dok.args" || { echo "FAIL: varsayilan dil algilama degil"; exit 1; }
 rm "$tmp/dok.args"
 "$tmp/scripts/kaydet.sh" test2 --dokme >/dev/null 2>&1 || true
 sleep 1

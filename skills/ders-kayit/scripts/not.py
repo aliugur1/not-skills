@@ -31,7 +31,9 @@ Write homework and to-dos as Markdown checkboxes (- [ ]).""",
 - Open questions
 - Discussion notes topic by topic
 Write action items as Markdown checkboxes (- [ ]).
-Lines marked BEN were said by the user of these notes, lines marked KARSI by others.""",
+Lines marked BEN are from the user's microphone, lines marked KARSI from the other side.
+[OLASI YANKI] marks a possible echo. Check nearby KARSI lines before attributing a statement
+or action item, and mention uncertainty when the speaker is unclear.""",
 }
 PROMPT = """Below is the timestamped transcript of a recording. Using only what is in
 the transcript, write detailed Markdown notes entirely in {language}, headings included:
@@ -81,7 +83,13 @@ def read_recent(root, days, today=None):
 
 def cards_file(lines):
     """Anki's text import format."""
-    cards = [line.strip() for line in lines.splitlines() if line.count(";") == 1]
+    cards = []
+    for line in lines.splitlines():
+        fields = line.split(";")
+        if len(fields) == 2 and all(field.strip() for field in fields):
+            cards.append(";".join(field.strip() for field in fields))
+    if not cards:
+        sys.exit("Gecerli kart uretilmedi (beklenen bicim: soru;cevap)")
     return "#separator:;\n#html:false\n" + "\n".join(cards)
 
 

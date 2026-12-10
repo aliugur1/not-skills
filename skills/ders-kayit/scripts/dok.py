@@ -10,6 +10,7 @@ import difflib
 import heapq
 import os
 import sys
+from tempfile import NamedTemporaryFile
 from pathlib import Path
 
 LANGUAGES = ("tr", "en", "es", "de", "ru", "zh", "ja", "auto")
@@ -59,7 +60,9 @@ def without_paired_mics(paths):
 
 
 def is_echo(start, text, others, window=3, ratio=0.8):
-    """True when the microphone only picked up what the others were saying."""
+    """Flag a possible echo, leaving short acknowledgements unmarked."""
+    if len(text) < 15:
+        return False
     return any(
         abs(start - other_start) <= window
         and difflib.SequenceMatcher(None, text.casefold(), other.casefold()).ratio() >= ratio
@@ -67,17 +70,14 @@ def is_echo(start, text, others, window=3, ratio=0.8):
     )
 
 
-def without_echo(mine, others):
-    return [(start, text) for start, text in mine if not is_echo(start, text, others)]
-
-
 def meeting_lines(model, path, mic, language):
     others = list(segments_of(model, path, language))
-    mine = without_echo(list(segments_of(model, mic, language)), others)
-    return sorted(
-        [(start, "KARSI: " + text) for start, text in others]
-        + [(start, "BEN: " + text) for start, text in mine]
-    )
+    lines = [(start, "KARSI: " + text) for start, text in others]
+    for start, text in segments_of(model, mic, language):
+        if is_echo(start, text, others):
+            text = "[OLASI YANKI] " + text
+        lines.append((start, "BEN: " + text))
+    return sorted(lines)
 
 
 def marks_of(path):
@@ -103,10 +103,17 @@ def transcribe(model, path, language):
     if marks:
         lines = heapq.merge(lines, marks, key=lambda line: line[0])
     out = path.with_suffix(".dokum.txt")
-    with out.open("w", encoding="utf-8") as f:
-        for start, text in lines:
-            f.write(f"[{clock(start)}] {text}\n")
-            f.flush()
+    temp = NamedTemporaryFile(
+        mode="w", encoding="utf-8", dir=out.parent, prefix=f".{out.name}.", delete=False
+    )
+    pending = Path(temp.name)
+    try:
+        with temp:
+            for start, text in lines:
+                temp.write(f"[{clock(start)}] {text}\n")
+        pending.replace(out)
+    finally:
+        pending.unlink(missing_ok=True)
     return out
 
 

@@ -23,7 +23,7 @@ Ses veya video verilirse kayıt atlanır. Video ise: `scripts/kareler.sh <video>
 ## 3. Yazıya dök
 `scripts/dok.py <dosya...> [--dil tr|en|es|de|ru|zh|ja|auto]` (kaydın dili, varsayılan `tr`; bilinmiyorsa sor; `auto` kötü seste yanlış dil seçebilir, dili biliyorsan yaz; tüm parçaları birlikte ver) → her dosyanın yanına `.dokum.txt`, satırlar `[ss:dd:sn] metin`.
 
-Kayıt durunca döküm **kendiliğinden** arka planda başlar (`--dil` kayıtta verilir, `--dokme` kapatır). `.dokuluyor-*` dosyası varsa bitmesini bekle, aynı anda ikinci kez çalıştırma; sorun varsa `dokum-*.log`. Ekran görüntülerinin tekrarları `kareler-*/elenen/` altına ayrılır.
+Kayıt durunca döküm **kendiliğinden** arka planda başlar (dil varsayılan olarak algılanır; biliniyorsa kayıtta `--dil en` gibi ver, `--dokme` kapatır). Döküm bozuk ya da yanlış dildeyse doğru `--dil` ile yeniden çalıştır. Kayıt yabancı dilde, not Türkçe olabilir. `.dokuluyor-*` dosyası varsa bitmesini bekle, aynı anda ikinci kez çalıştırma; sorun varsa `dokum-*.log`. Ekran görüntülerinin tekrarları `kareler-*/elenen/` altına ayrılır.
 
 ## 4. Not (`not.md`)
 Notun dili: kullanıcı ne isterse (Türkçe, İngilizce, İspanyolca, Almanca, Rusça, Çince, Japonca); söylemediyse kullanıcının konuştuğu dil. Kayıt başka dildeyse terimleri özgün hâliyle parantezde ver. Başlıklar da not dilinde olsun.

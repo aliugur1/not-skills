@@ -12,7 +12,7 @@ Agent skills for [Claude Code](https://claude.com/claude-code) (notes can also b
 
 ## Features
 - **Lectures and videos:** system audio, screenshots when the picture changes, detailed notes, web research in a separate file, study-notebook PDF
-- **Meetings (optional):** Zoom, Microsoft Teams, Google Meet; `--mikrofon` adds your voice, lines are marked `BEN:` (you) and `KARSI:` (others); decisions and action items
+- **Meetings (optional):** Zoom, Microsoft Teams, Google Meet; `--mikrofon` adds your microphone, lines are marked `BEN:` (microphone) and `KARSI:` (system audio). Possible echoes stay in the transcript with an `[OLASI YANKI]` tag.
 - **Languages:** `tr en es de ru zh ja` (and `auto` for transcription). `ru`, `zh`, `ja` are not yet tested with real speech
 
 ## Shortcuts
@@ -27,7 +27,7 @@ git clone https://github.com/aliugur1/not-skills.git
 cd not-skills
 ./install.sh            # without NVIDIA: NO_GPU=1 ./install.sh
 ```
-Needs PipeWire, systemd, ffmpeg, python3, curl; X11 for screenshots; google-chrome and poppler-utils for PDFs.
+Needs PipeWire, systemd, `flock` (util-linux), ffmpeg, python3, curl; X11 for screenshots; google-chrome and poppler-utils for PDFs.
 
 Check your setup (records nothing): `~/.claude/skills/ders-kayit/scripts/kontrol.sh`
 

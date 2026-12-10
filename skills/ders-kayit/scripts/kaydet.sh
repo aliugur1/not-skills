@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # Records what the speakers play until Ctrl+C.
-# Usage: kaydet.sh <name> [--ekransiz | --pencere] [--mikrofon] [--dil tr] [--dokme]
+# Usage: kaydet.sh <name> [--ekransiz | --pencere] [--mikrofon] [--dil auto] [--dokme]
 #   --ekransiz  do not save the screen (it is saved on change by default)
 #   --pencere   save only the window that is active now, not the whole screen
 #   --mikrofon  also record your own voice, for meetings (use headphones)
-#   --dil       language spoken, for the transcript written after you stop
+#   --dil       language spoken (default: detected), for the transcript written after you stop
 #   --dokme     do not transcribe automatically
 set -euo pipefail
 here=$(dirname "$(readlink -f "$0")")
 name=${1:-ders}
 shift || true
-screen=1 mic=0 auto=1 lang=tr source=ekran
+screen=1 mic=0 auto=1 lang=auto source=ekran
 while [ $# -gt 0 ]; do
   case $1 in
     --ekransiz) screen=0 ;;
@@ -22,7 +22,16 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
-dir="$HOME/dersler/$(date +%F)-$name"
+root="$HOME/dersler"
+mkdir -p "$root"
+command -v flock >/dev/null || { echo "flock gerekli (util-linux)." >&2; exit 1; }
+# Hold the lock until cleanup finishes. Long-running child processes close fd 9.
+exec 9>"$root/.kayit.lock"
+if ! flock -n 9; then
+  echo "Bir kayit zaten calisiyor." >&2
+  exit 1
+fi
+dir="$root/$(date +%F)-$name"
 mkdir -p "$dir"
 stamp=$(date +%H%M%S)
 out="$dir/kayit-$stamp.wav"
@@ -49,15 +58,15 @@ stop_helpers() {
   # less than a second of audio is not worth transcribing
   if [ "$auto" = 1 ] && [ -f "$out" ] && [ "$(stat -c %s "$out")" -gt 32000 ]; then
     echo "Dokum arka planda basladi."
-    setsid -f "$here/bitir.sh" "$dir" "$stamp" "$lang" >/dev/null 2>&1
+    setsid -f "$here/bitir.sh" "$dir" "$stamp" "$lang" >/dev/null 2>&1 9>&-
   fi
 }
 # isaretle.sh and ac-kapat.sh find the running recording through this file
-state="$HOME/dersler/.aktif"
+state="$root/.aktif"
 printf '%s\n' "$dir" "$stamp" "$(date +%s)" "$$" > "$state"
 trap stop_helpers EXIT
 echo "Kayit: $out  (bitirmek icin Ctrl+C)"
-warn_if_silent &
+warn_if_silent 9>&- &
 if [ "$screen" = 1 ] && [ "${XDG_SESSION_TYPE:-}" = wayland ]; then
   echo "UYARI: Wayland'da ekran goruntusu alinamiyor; yalnizca ses kaydediliyor."
   screen=0
@@ -72,11 +81,11 @@ if [ "$screen" = 1 ] && [ "$source" = pencere ]; then
   fi
 fi
 if [ "$screen" = 1 ]; then
-  "$here/kareler.sh" "$source" "$dir/kareler-$stamp" &
+  "$here/kareler.sh" "$source" "$dir/kareler-$stamp" 9>&- &
 fi
 if [ "$mic" = 1 ]; then
   echo "Mikrofon da kaydediliyor."
-  pw-record --rate 16000 --channels 1 "$dir/mikrofon-$stamp.wav" &
+  pw-record --rate 16000 --channels 1 "$dir/mikrofon-$stamp.wav" 9>&- &
 fi
 systemd-inhibit --what=idle:sleep --why="ders kaydi" \
-  pw-record -P '{ stream.capture.sink=true }' --rate 16000 --channels 1 "$out"
+  pw-record -P '{ stream.capture.sink=true }' --rate 16000 --channels 1 "$out" 9>&-

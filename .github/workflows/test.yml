@@ -7,6 +7,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install FFmpeg for the video test
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Shell syntax
         run: for f in install.sh tests/*.sh skills/*/scripts/*.sh; do bash -n "$f"; done
       - name: Python tests

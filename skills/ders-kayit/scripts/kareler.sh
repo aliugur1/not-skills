@@ -32,5 +32,5 @@ else
   input=(-i "$src")
 fi
 exec ffmpeg -hide_banner -loglevel error -nostdin "${input[@]}" -an \
-  -vf "fps=1/10,select='eq(n,0)+gt(scene,0.06)',scale='min(1600,iw)':-2" \
+  -vf "fps=1/10:start_time=0:round=up,select='eq(n,0)+gt(scene,0.06)',scale='min(1600,iw)':-2" \
   -fps_mode passthrough -frame_pts 1 -threads 1 -q:v 4 "$out/kare-%05d.jpg"

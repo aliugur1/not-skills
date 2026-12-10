@@ -21,6 +21,7 @@ has_chrome() { command -v google-chrome || command -v chromium || command -v chr
 echo "Kayit"
 check "ses kaydi (pw-record)" required command -v pw-record
 check "uyku engelleme (systemd-inhibit)" required command -v systemd-inhibit
+check "tek kayit kilidi (flock)" required command -v flock
 check "ffmpeg" required command -v ffmpeg
 check "ekran goruntusu (X11)" optional test "${XDG_SESSION_TYPE:-}" = x11
 echo "Yaziya dokme"

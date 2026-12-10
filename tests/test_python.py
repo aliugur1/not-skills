@@ -1,5 +1,8 @@
 """Tests for the pure parts of the scripts (no model, audio or network needed)."""
 import importlib.util
+import os
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -71,6 +74,23 @@ class MarksTest(Folder):
              "[00:01:05] ISARET: sinavda cikar", "[00:01:30] c"],
         )
 
+    def test_failed_transcription_preserves_previous_output(self):
+        audio = self.write("kayit-1.wav")
+        original = "[00:00:00] Önceki tam döküm\n"
+        output = self.write("kayit-1.dokum.txt", original)
+
+        class InterruptedModel:
+            def transcribe(self, *_args, **_kwargs):
+                def segments():
+                    yield SimpleNamespace(start=0, text="Eksik döküm")
+                    raise RuntimeError("transcription interrupted")
+                return segments(), None
+
+        with self.assertRaisesRegex(RuntimeError, "interrupted"):
+            dok.transcribe(InterruptedModel(), audio, "tr")
+        self.assertEqual(output.read_text(encoding="utf-8"), original)
+        self.assertCountEqual(self.dir.iterdir(), [audio, output])
+
 
 class NotesTest(Folder):
     def test_each_part_is_named_because_its_clock_restarts(self):
@@ -92,13 +112,37 @@ class NotesTest(Folder):
         self.assertEqual(chunks, ["aaaa\nbbbb\n", "cccc\n"])
 
 
-class EchoTest(unittest.TestCase):
-    def test_microphone_echo_of_the_others_is_dropped(self):
-        others = [(10, "we ship the report on friday")]
-        mine = [(11, "We ship the report on Friday."), (11.5, "I will write it"), (60, "we ship the report on friday")]
+    def test_zero_flashcards_fails_and_preserves_existing_cards(self):
+        self.write("kayit-1.dokum.txt", "[00:00:00] Örnek\n")
+        output = self.write("kartlar.csv", "Soru;Cevap\n")
+        provider = self.write("claude", "#!/bin/sh\nprintf 'Kart üretilemedi\\n'\n")
+        provider.chmod(0o755)
+        result = subprocess.run(
+            [sys.executable, SCRIPTS / "not.py", self.dir, "--tur", "kart"],
+            env={**os.environ, "PATH": f"{self.dir}:{os.environ['PATH']}"},
+            capture_output=True, text=True,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("kart", result.stderr)
+        self.assertEqual(output.read_text(encoding="utf-8"), "Soru;Cevap\n")
+
+
+class EchoTest(Folder):
+    def test_keeps_speech_that_could_be_echo(self):
+        others = self.write("kayit-1.wav")
+        mine = self.write("mikrofon-1.wav")
+        repeated = "We ship the report on Friday."
+        model = FakeModel({
+            others.name: [(0, "Yes."), (10, repeated)],
+            mine.name: [(1, "Yes."), (11, repeated), (60, repeated)],
+        })
+        output = dok.transcribe(model, others, "en")
         self.assertEqual(
-            dok.without_echo(mine, others),
-            [(11.5, "I will write it"), (60, "we ship the report on friday")],
+            output.read_text(encoding="utf-8").splitlines(),
+            ["[00:00:00] KARSI: Yes.", "[00:00:01] BEN: Yes.",
+             f"[00:00:10] KARSI: {repeated}",
+             f"[00:00:11] BEN: [OLASI YANKI] {repeated}",
+             f"[00:01:00] BEN: {repeated}"],
         )
 
 
@@ -113,7 +157,19 @@ class SearchTest(Folder):
         )
 
 
-class FramesTest(unittest.TestCase):
+class FramesTest(Folder):
+    @unittest.skipUnless(shutil.which("ffmpeg"), "FFmpeg required")
+    def test_short_video_keeps_first_frame(self):
+        video = self.dir / "short.mkv"
+        frames_dir = self.dir / "kareler"
+        subprocess.run(
+            ["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i",
+             "color=blue:size=320x240:rate=1:duration=2", "-c:v", "ffv1", video],
+            check=True,
+        )
+        subprocess.run([SCRIPTS / "kareler.sh", video, frames_dir], check=True)
+        self.assertTrue((frames_dir / "kare-00000.jpg").is_file())
+
     def test_keeps_the_last_of_each_run_of_similar_frames(self):
         blank, written, other = bytes(100), bytes(99) + b"\xff", bytes([200]) * 100
         thumbs = {"a": blank, "b": blank, "c": written, "d": other, "e": other}

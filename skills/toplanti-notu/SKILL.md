@@ -14,8 +14,8 @@ Betikler `ders-kayit` skill'indedir: `~/.claude/skills/ders-kayit/scripts/`. İs
 - Ekran görüntüsü tüm ekranı alır; toplantıda varsayılan olarak `--ekransiz` kullan, paylaşılan sunum gerekiyorsa aç.
 
 ## Kayıt ve döküm
-1. `scripts/kaydet.sh <ad> --mikrofon --ekransiz` (arka planda). Uygulama içi "sessize al" mikrofon kaydını durdurmaz; bunu söyle.
-2. Bitince `scripts/dok.py ~/dersler/<klasör>/kayit-*.wav --dil <tr|en|es|de|ru|zh|ja|auto>`. Yanındaki `mikrofon-*.wav` kendiliğinden birleştirilir; satırlar `BEN:` (kullanıcı) ve `KARSI:` diye işaretlenir.
+1. Varsayılan komut `scripts/kaydet.sh <ad> --ekransiz --dil <kayıt-dili>` (arka planda). Kullanıcı kendi sesinin de kaydedilmesini istediyse `--mikrofon` ekle ve uygulama içi "sessize al" seçeneğinin bu kaydı durdurmadığını söyle. Kullanıcı ekran görüntüsü istediyse `--ekransiz` seçeneğini kaldır.
+2. Kayıt bitince otomatik dökümün tamamlanmasını bekle. Manuel döküm gerekiyorsa `scripts/dok.py ~/dersler/<klasör>/kayit-*.wav --dil <kayıt-dili>` çalıştır. Yanındaki `mikrofon-*.wav` kendiliğinden birleştirilir ve satırlar `BEN:` (mikrofon) ve `KARSI:` (sistem sesi) diye işaretlenir.
 
 ## Not (`not.md`, istenen dilde)
 - Başlık, tarih, süre, 3-5 satır özet
@@ -26,6 +26,7 @@ Betikler `ders-kayit` skill'indedir: `~/.claude/skills/ders-kayit/scripts/`. İs
 - Anlaşılmayan ad, sayı, terim
 
 `KARSI:` tek bir kişi değildir: konuşan adı dökümden veya ekrandan anlaşılmıyorsa uydurma.
+`[OLASI YANKI]` işaretli satırları yakındaki `KARSI:` satırlarıyla karşılaştır. Söyleyen kişi belirsizse bunu notta belirt.
 
 ## Sonrası (yalnızca istenirse, göndermeden önce göster ve onay al)
 Özet e-postası taslağı (Gmail), görevler (ClickUp), takvim. İnternet araştırması yalnızca istenirse ve toplantıdaki kişi, şirket, proje adı sorguya girmeden.

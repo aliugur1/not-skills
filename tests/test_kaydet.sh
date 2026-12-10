@@ -14,6 +14,10 @@ HOME="$tmp" PATH="$tmp/bin:$PATH" env --default-signal=INT setsid \
   "$repo/skills/ders-kayit/scripts/kaydet.sh" test --ekransiz >/dev/null 2>&1 &
 recorder=$!
 sleep 2
+second_status=0
+HOME="$tmp" PATH="$tmp/bin:$PATH" timeout 1 \
+  "$repo/skills/ders-kayit/scripts/kaydet.sh" duplicate --ekransiz >"$tmp/duplicate.log" 2>&1 || second_status=$?
+active_session=$(head -n 1 "$tmp/dersler/.aktif" || true)
 start=$(date +%s)
 kill -INT -- "-$recorder"
 wait "$recorder" || true
@@ -21,6 +25,10 @@ elapsed=$(($(date +%s) - start))
 [ "$elapsed" -lt 10 ] || { echo "FAIL: durdurma ${elapsed} sn surdu"; exit 1; }
 sleep 2
 ! pgrep -g "$recorder" >/dev/null || { echo "FAIL: arkada surec kaldi"; exit 1; }
+[ "$second_status" -eq 1 ] && [[ $active_session == *-test ]] || {
+  echo "FAIL: ikinci kayit reddedilmedi veya aktif kayit degisti"
+  exit 1
+}
 echo "ok: kayit ${elapsed} sn icinde durdu"
 
 # The recorder dying on its own (e.g. no audio device) must end the script at once too.
