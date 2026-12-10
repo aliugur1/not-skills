@@ -35,6 +35,12 @@ timeout 20 "$scripts/ac-kapat.sh" test >/dev/null
 sleep 2
 "$scripts/isaretle.sh" "baska klasor" >/dev/null || fail "ozel klasorde isaret kabul edilmedi"
 grep -q "baska klasor" "$tmp"/baska/*-test/isaretler-*.txt || fail "isaret ozel klasore yazilmadi"
+printf '#!/bin/sh\nfor last; do :; done\ntouch "$last"\n' > "$tmp/bin/ffmpeg"
+chmod +x "$tmp/bin/ffmpeg"
+active=$(head -n 1 "$DERS_KAYIT_ROOT/.aktif")
+mkdir "$DERS_KAYIT_ROOT/yeni-klasor"
+out=$(XDG_SESSION_TYPE=x11 DISPLAY=:99 "$scripts/cek.sh" test)
+[[ $out == "$active/"* ]] && [ -f "$out" ] || fail "anlik kare aktif kayit klasorune yazilmadi"
 timeout 20 "$scripts/ac-kapat.sh" >/dev/null
 sleep 2
 [ ! -f "$tmp/baska/.aktif" ] || fail "ozel klasorde kayit durmadi"

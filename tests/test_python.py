@@ -199,6 +199,18 @@ class WeeklyTest(Folder):
         (self.dir / "not.md").write_text("main", encoding="utf-8")
         self.assertEqual(notes.session_text(self.dir), "main")
 
+    def test_weekly_review_uses_seven_calendar_days_through_today(self):
+        for name in ("2026-01-03-old", "2026-01-04-first", "2026-01-10-today",
+                     "2026-01-11-future", "2026-01-99-invalid", "misc"):
+            session = self.dir / name
+            session.mkdir()
+            (session / "not.md").write_text(name, encoding="utf-8")
+        out = notes.read_recent(self.dir, 7, today=notes.date(2026, 1, 10))
+        self.assertEqual(
+            [line for line in out.splitlines() if line.startswith("## ")],
+            ["## 2026-01-04-first", "## 2026-01-10-today"],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
