@@ -13,6 +13,8 @@ from pathlib import Path
 LANGUAGES = ("tr", "en", "es", "de", "ru", "zh", "ja", "auto")
 VENV = Path(__file__).resolve().parent.parent / ".venv"
 if Path(sys.prefix) != VENV:
+    if not (VENV / "bin/python").exists():
+        sys.exit(f"{VENV} yok; depodaki install.sh dosyasini calistir")
     os.execv(VENV / "bin/python", [str(VENV / "bin/python"), __file__, *sys.argv[1:]])
 
 

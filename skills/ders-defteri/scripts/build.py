@@ -1,7 +1,7 @@
 """Build notebook: python3 build.py [c|java|verilog|python|plain] [out.pdf]
 Joins head.html + p1.html, p2.html, ... + closing tags; highlights <pre class="kod" data-t="Title">raw code</pre>;
 writes notlar.html and prints it to PDF with headless Chrome. Run inside the project folder."""
-import re, html, glob, subprocess, sys, os
+import re, html, glob, shutil, subprocess, sys, os
 LANG = sys.argv[1] if len(sys.argv) > 1 else 'plain'
 OUT = sys.argv[2] if len(sys.argv) > 2 else 'Defter.pdf'
 KWS = {
@@ -36,7 +36,10 @@ parts = sorted(glob.glob('p[0-9]*.html'), key=lambda f: int(re.findall(r'\d+', f
 s = open('head.html', encoding='utf8').read() + ''.join(open(p, encoding='utf8').read() for p in parts) + '\n</main></body></html>\n'
 s = re.sub(r'<pre class="kod"(?: data-t="([^"]*)")?>(.*?)</pre>', lambda m: hl(m.group(2), m.group(1)), s, flags=re.S)
 open('notlar.html', 'w', encoding='utf8').write(s)
-subprocess.run(['google-chrome', '--headless=new', '--no-sandbox', '--disable-gpu', '--no-pdf-header-footer',
+CHROME = next((c for c in ('google-chrome', 'chromium', 'chromium-browser') if shutil.which(c)), None)
+if not CHROME:
+    sys.exit('google-chrome veya chromium gerekli')
+subprocess.run([CHROME, '--headless=new', '--no-sandbox', '--disable-gpu', '--no-pdf-header-footer',
                 '--print-to-pdf=' + OUT, 'file://' + os.path.abspath('notlar.html')], check=True, capture_output=True)
 def missing_images(page):
     return [src for src in re.findall(r'<img[^>]*\ssrc="([^"]+)"', page)

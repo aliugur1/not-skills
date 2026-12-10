@@ -39,6 +39,10 @@ stop_helpers() {
 trap stop_helpers EXIT
 echo "Kayit: $out  (bitirmek icin Ctrl+C)"
 warn_if_silent &
+if [ "$screen" = 1 ] && [ "${XDG_SESSION_TYPE:-}" = wayland ]; then
+  echo "UYARI: Wayland'da ekran goruntusu alinamiyor; yalnizca ses kaydediliyor."
+  screen=0
+fi
 if [ "$screen" = 1 ]; then
   "$here/kareler.sh" ekran "$dir/kareler-$stamp" &
 fi

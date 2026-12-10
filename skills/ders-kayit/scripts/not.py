@@ -49,7 +49,12 @@ def read_transcripts(session):
     files = sorted(session.glob("*.dokum.txt"))
     if not files:
         sys.exit(f"{session} icinde .dokum.txt yok; once dok.py calistir")
-    return "".join(f.read_text(encoding="utf-8") for f in files)
+    texts = [f.read_text(encoding="utf-8") for f in files]
+    if len(files) == 1:
+        return texts[0]
+    # every part restarts at 00:00:00, so the notes need to know which part a time belongs to
+    names = (f.name.removesuffix(".dokum.txt") for f in files)
+    return "\n".join(f"## {name}\n{text}" for name, text in zip(names, texts))
 
 
 def split_lines(text, limit):

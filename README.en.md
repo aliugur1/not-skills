@@ -2,6 +2,8 @@
 
 [Türkçe](README.md)
 
+<img src="docs/ornek-defter.png" alt="Sample study-notebook page" width="420">
+
 Agent skills for [Claude Code](https://claude.com/claude-code) (notes can also be written with Codex, Gemini or a local Ollama model). They record what your computer plays, optionally your screen and microphone, transcribe it **on your own machine** with faster-whisper, and write timestamped notes. No bot joins your call.
 
 **Early version**, Linux only. Skill instructions and script messages are in Turkish.
@@ -19,6 +21,8 @@ cd not-skills
 ```
 Needs PipeWire, systemd, ffmpeg, python3, curl; X11 for screenshots; google-chrome and poppler-utils for PDFs.
 
+Check your setup (records nothing): `~/.claude/skills/ders-kayit/scripts/kontrol.sh`
+
 ## Without an agent
 ```bash
 cd ~/.claude/skills/ders-kayit/scripts
@@ -32,6 +36,6 @@ Use headphones in meetings. `claude`, `codex` and `gemini` send the transcript t
 Get permission before recording anyone, and tell meeting participants. Do not share other people's lecture content. You are responsible for how you use it.
 
 ## Contributing
-Pull requests welcome. Never attach recordings or other people's content to issues or PRs.
+Pull requests welcome; run `python3 -m unittest discover -s tests` and `tests/test_kaydet.sh` first. Never attach recordings or other people's content to issues or PRs.
 
 MIT

@@ -1,0 +1,15 @@
+name: test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shell syntax
+        run: for f in install.sh tests/*.sh skills/*/scripts/*.sh; do bash -n "$f"; done
+      - name: Python tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Stopping a recording
+        run: tests/test_kaydet.sh

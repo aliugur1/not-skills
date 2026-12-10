@@ -6,9 +6,11 @@ target="$HOME/.claude/skills"
 
 check_tools() {
   local tool missing=0
-  for tool in python3 ffmpeg pw-record systemd-inhibit google-chrome pdfinfo curl; do
+  for tool in python3 ffmpeg pw-record systemd-inhibit pdfinfo curl; do
     command -v "$tool" >/dev/null || { echo "eksik: $tool"; missing=1; }
   done
+  command -v google-chrome >/dev/null || command -v chromium >/dev/null ||
+    command -v chromium-browser >/dev/null || { echo "eksik: google-chrome veya chromium"; missing=1; }
   [ "$missing" = 0 ] || echo "Eksik araclar ilgili ozellikleri calismaz hale getirir (README: Gereksinimler)."
 }
 
