@@ -40,6 +40,18 @@ elapsed=$(($(date +%s) - start))
 [ "$elapsed" -lt 10 ] || { echo "FAIL: kayit araci kapaninca betik ${elapsed} sn bekledi"; exit 1; }
 echo "ok: kayit araci kapaninca betik ${elapsed} sn icinde bitti"
 
+# Ctrl+C ends with 130 even when the recorder catches INT and exits 1 (pw-record does).
+printf '#!/bin/sh\ntrap "exit 1" INT\nwhile :; do sleep 0.2; done\n' > "$tmp/bin/pw-record"
+HOME="$tmp" PATH="$tmp/bin:$PATH" env --default-signal=INT setsid \
+  "$repo/skills/ders-kayit/scripts/kaydet.sh" cikis --ekransiz --dokme >/dev/null 2>&1 &
+recorder=$!
+sleep 2
+status=0
+kill -INT -- "-$recorder"
+wait "$recorder" || status=$?
+[ "$status" -eq 130 ] || { echo "FAIL: Ctrl+C cikis kodu $status, beklenen 130"; exit 1; }
+echo "ok: Ctrl+C 130 ile cikti"
+
 # --sure stops the recording by itself and exits cleanly.
 printf '#!/bin/sh\ntrap "exit 0" INT\nwhile :; do sleep 0.2; done\n' > "$tmp/bin/pw-record"
 start=$(date +%s)

@@ -113,10 +113,14 @@ record=(pw-record -P '{ stream.capture.sink=true }' --rate 16000 --channels 1 "$
 # --foreground keeps the recorder in this process group, so Ctrl+C and ac-kapat.sh still reach it
 [ -z "$limit" ] || record=(timeout --foreground -s INT "${limit}m" "${record[@]}")
 status=0
+interrupted=
+trap 'interrupted=1' INT # pw-record catches Ctrl+C and exits 1, which is not a failure
 systemd-inhibit --what=idle:sleep --why="ders kaydi" "${record[@]}" 9>&- || status=$?
 if [ -n "$limit" ] && [ "$status" = 124 ]; then # the time limit, not a failure
   echo "Sure doldu ($limit dk), kayit durduruldu."
   notify-send "ders-kayit" "Sure doldu, kayit durduruldu." 2>/dev/null || true
+elif [ -n "$interrupted" ]; then
+  exit 130
 else
   exit "$status"
 fi
