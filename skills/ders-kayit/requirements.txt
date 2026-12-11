@@ -1,2 +1,2 @@
 faster-whisper==1.2.1
-av<20
+av<17
