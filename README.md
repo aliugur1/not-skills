@@ -100,6 +100,26 @@ Kulaklık kullan: hoparlörden dinlersen karşı tarafın sesi mikrofona da gire
 
 `dok.py --dil` kaydın dilini (`auto` da var), `not.py --dil` notun dilini seçer; ikisi farklı olabilir. Dili biliyorsan `auto` yerine yaz. `en`, `es`, `de` kısa sentez sesle denendi; `ru`, `zh`, `ja` gerçek konuşmayla henüz denenmedi. Betiklerin ekran mesajları Türkçedir. Çince ve Japonca PDF için Noto CJK fontları gerekir.
 
+## Gerçek bir derste denendi
+
+12 Aralık 2026'da çevrim içi, Türkçe bir ders (Zoom, tarayıcıda) baştan sona kaydedildi ve nota çevrildi.
+
+| Ölçüm | Değer |
+|---|---|
+| Kayıt süresi | 277 dakika (4 saat 37 dakika) |
+| Ekran görüntüsü | 1635 çekildi (10 sn'de bir), tekrarlar ayıklanınca 730 kaldı |
+| Döküm | faster-whisper `large-v3-turbo`, RTX 4050 Laptop (6 GB); yaklaşık 8 dakika, 6248 satır |
+| Not | yaklaşık 6700 kelime, yalnızca slayta kırpılmış 11 görselle |
+
+**Yapay zekâ token'ı** (Claude Code, `claude-sonnet-5-5`; döküm yerelde olduğu için token harcamaz):
+
+| İş | Çıktı | Yeni girdi | Önbellekten okunan |
+|---|---|---|---|
+| Kaydı yönetmek ve notu yazmak | yaklaşık 71 bin | yaklaşık 278 bin | yaklaşık 9,6 milyon |
+| Ders sırasında skill geliştirmek (ayrı) | yaklaşık 11 bin | yaklaşık 23 bin | yaklaşık 1,2 milyon |
+
+Sayılar oturum kaydından toplandı. Ders boyunca sorulan durum soruları, ara not ve ilk (kısa kalan) not taslağı da ilk satırda. "Önbellekten okunan", her adımda uzun sohbetin yeniden okunmasıdır ve yeni sohbette çok daha düşük olur. Arka planda çalışan eklentilerin harcaması sayılmadı.
+
 ## Kurulum
 
 ```bash

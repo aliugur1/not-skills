@@ -1,6 +1,10 @@
 # Değişiklikler
 
 ## Yayımlanmadı
+
+- `ders-kayit`: nottaki ekran görüntüleri yalnızca slayta kırpılır.
+- `canli.py`: kayıt sürerken yeni gelen sesi yazıya döker; ders bitmeden ara not alınabilir.
+- `ayikla.py --alan G:Y:X:Y`: tekrar ayıklama yalnızca slayt alanına bakabilir (kamera ve sohbet paneli değişiklikleri sayılmaz).
 - `indir.py`: YouTube ve diğer video bağlantılarından döküm (altyazı ya da Whisper) ve ekran görüntüsü.
 - Kullanıcının kendi notu (`benim-notum*`) ders ve toplantı notuna katılıyor.
 
