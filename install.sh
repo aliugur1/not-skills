@@ -11,6 +11,7 @@ check_tools() {
     command -v "$tool" >/dev/null || { echo "eksik: $tool"; missing=1; }
   done
   python3 -c "import ensurepip, venv" 2>/dev/null || { echo "eksik: python3-venv"; missing=1; }
+  command -v yt-dlp >/dev/null || echo "eksik: yt-dlp, video baglantisindan not alinamaz"
   command -v xprop >/dev/null || echo "eksik: xprop (x11-utils), --pencere calismaz"
   command -v pdfinfo >/dev/null || echo "eksik: pdfinfo (poppler-utils), defter PDF'i denetlenemez"
   command -v google-chrome >/dev/null || command -v chromium >/dev/null ||

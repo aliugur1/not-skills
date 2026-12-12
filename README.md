@@ -38,6 +38,14 @@ GNOME dışındaki masaüstlerinde `ac-kapat.sh` ve `isaretle.sh` betiklerini ke
 
 Derste kendin de not tuttuysan ders klasörüne `benim-notum.md` (ya da `.txt`) olarak koy; not çıkarılırken her maddesi "kendi notum" diye işaretlenip katılır, dökümle çelişen yer iki haliyle yazılır. Claude Code içinde "notuma ekle: ..." demen veya el yazısı fotoğrafı / PDF vermen de yeter; fotoğraf ve PDF'i `not.py` okumaz, yalnızca ajan okur.
 
+## YouTube linkinden not
+
+```bash
+~/.claude/skills/ders-kayit/scripts/indir.py https://www.youtube.com/watch?v=...
+```
+
+Videoyu (en fazla 720p) ders klasörüne indirir, videonun altyazısı varsa döküm olarak onu kullanır (yoksa Whisper), değişen kareleri ayıklar; sonrası normal not akışı. Claude Code içinde "şu videodan not çıkar: <link>" demen yeterli. Güncel `yt-dlp` (`pipx install 'yt-dlp[default]'`) ve YouTube için `deno` ya da `node` gerekir. İndirdiğin içeriğin kullanım koşullarına ve telifine uy.
+
 ## Ders bitince ve sonrasında
 
 - Kaydı durdurunca döküm kendiliğinden başlar, bitince bildirim gelir (`--dokme` kapatır, dil kendiliğinden algılanır, `--dil en` ile sabitleyebilirsin).

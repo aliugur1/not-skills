@@ -1,6 +1,7 @@
 # Değişiklikler
 
 ## Yayımlanmadı
+- `indir.py`: YouTube ve diğer video bağlantılarından döküm (altyazı ya da Whisper) ve ekran görüntüsü.
 - Kullanıcının kendi notu (`benim-notum*`) ders ve toplantı notuna katılıyor.
 
 ## 0.2.0
