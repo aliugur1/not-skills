@@ -2,6 +2,7 @@
 
 ## Yayımlanmadı
 
+- `ders-kayit`: not yazıldıktan sonra onay alıp ekran görüntülerini ve ses kaydını siler.
 - `ders-kayit`: nottaki ekran görüntüleri yalnızca slayta kırpılır.
 - `canli.py`: kayıt sürerken yeni gelen sesi yazıya döker; ders bitmeden ara not alınabilir.
 - `ayikla.py --alan G:Y:X:Y`: tekrar ayıklama yalnızca slayt alanına bakabilir (kamera ve sohbet paneli değişiklikleri sayılmaz).

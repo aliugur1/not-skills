@@ -29,6 +29,8 @@ Put what you wrote yourself in the session folder as `benim-notum.md` (or `.txt`
 ## After the recording
 Transcription starts by itself, repeated screenshots are set aside, `ara.py <words>` searches every session, `not.py <dir> --tur kart` makes Anki cards and `not.py --son 7` writes a weekly review.
 
+When the notes are ready, Claude asks and only then deletes the screenshots and the audio; the notes, cropped slides and transcript stay.
+
 ## Tried on a real class
 
 On 12 December 2026 an online class in Turkish (Zoom in the browser) was recorded from start to end and turned into notes.
@@ -36,7 +38,7 @@ On 12 December 2026 an online class in Turkish (Zoom in the browser) was recorde
 | Measure | Value |
 |---|---|
 | Recording length | 277 minutes (4 h 37 min) |
-| Screenshots | 1635 taken (one every 10 s), 730 left after removing repeats |
+| Screenshots | 1635 taken (one every 10 s), 730 left after removing repeats, 11 used in the notes |
 | Transcript | faster-whisper `large-v3-turbo` on an RTX 4050 Laptop (6 GB); about 8 minutes, 6248 lines |
 | Notes | about 6700 words with 11 images cropped to the slide |
 

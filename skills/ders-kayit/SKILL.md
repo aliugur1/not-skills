@@ -52,6 +52,8 @@ Nota koyduğun ekran görüntüsünü **yalnızca slayta kırp** (tarayıcı çu
   - video / podcast: ana fikirler, uygulanabilir maddeler
 - **Anlaşılmayan yerler**: bozuk görünen ad, sayı, terim; tahmin olduğunu belirt. Dökümde ve görüntüde olmayanı ekleme.
 
+**Temizlik (onayla):** `not.md` yazılıp kullanıcıya gösterildikten sonra sor: "Ekran görüntülerini ve ses kaydını sileyim mi? Geri alınamaz." Kaç MB yer açılacağını da söyle. **Açık onay olmadan silme.** Silmeden önce nottaki her görselin `slaytlar/` altında durduğunu denetle. Silinecekler yalnızca oturum klasöründeki `kareler-*/`, `kayit-*.wav` ve `mikrofon-*.wav`; `not.md`, `slaytlar/`, `*.dokum.txt`, `benim-notum*` ve kullanıcının verdiği ses/video dosyası kalır.
+
 ## 5. İnternet araştırması (`arastirma.md`, ayrı dosya)
 Not yazıldıktan sonra yapılır. Derste geçen ana kavramları, belirsiz kalan terim / ad / sayıları ve güncelliği şüpheli bilgileri web'de ara (WebSearch; sayfa okumak gerekirse WebFetch ya da `web-fetch` ajanı). Resmi doküman ve birincil kaynakları tercih et.
 - Sorgulara yalnızca konu terimleri girer; toplantıdaki kişi, şirket, proje adı, mesaj veya ekran içeriği gönderilmez. Toplantı kaydında aramadan önce neyin aranacağını göster ve onay al.
