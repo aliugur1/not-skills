@@ -100,6 +100,8 @@ Kulaklık kullan: hoparlörden dinlersen karşı tarafın sesi mikrofona da gire
 
 `dok.py --dil` kaydın dilini (`auto` da var), `not.py --dil` notun dilini seçer; ikisi farklı olabilir. Dili biliyorsan `auto` yerine yaz. `en`, `es`, `de` kısa sentez sesle denendi; `ru`, `zh`, `ja` gerçek konuşmayla henüz denenmedi. Betiklerin ekran mesajları Türkçedir. Çince ve Japonca PDF için Noto CJK fontları gerekir.
 
+Not hazır olunca Claude, onayını alarak ekran görüntülerini ve ses kaydını siler; not, kırpılmış slaytlar ve döküm kalır.
+
 ## Gerçek bir derste denendi
 
 12 Aralık 2026'da çevrim içi, Türkçe bir ders (Zoom, tarayıcıda) baştan sona kaydedildi ve nota çevrildi.
@@ -107,7 +109,7 @@ Kulaklık kullan: hoparlörden dinlersen karşı tarafın sesi mikrofona da gire
 | Ölçüm | Değer |
 |---|---|
 | Kayıt süresi | 277 dakika (4 saat 37 dakika) |
-| Ekran görüntüsü | 1635 çekildi (10 sn'de bir), tekrarlar ayıklanınca 730 kaldı |
+| Ekran görüntüsü | 1635 çekildi (10 sn'de bir), tekrarlar ayıklanınca 730 kaldı, notta 11'i kullanıldı |
 | Döküm | faster-whisper `large-v3-turbo`, RTX 4050 Laptop (6 GB); yaklaşık 8 dakika, 6248 satır |
 | Not | yaklaşık 6700 kelime, yalnızca slayta kırpılmış 11 görselle |
 
