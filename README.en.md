@@ -23,6 +23,9 @@ Agent skills for [Claude Code](https://claude.com/claude-code) (notes can also b
 ## Your own notes
 Put what you wrote yourself in the session folder as `benim-notum.md` (or `.txt`): every point is added to the notes and marked as yours, and disagreements with the transcript are shown both ways. In Claude Code you can also just type it or hand over a photo or PDF (`not.py` reads text files only).
 
+## Notes from a YouTube link
+`indir.py <url>` downloads the video (720p at most) into a session folder, uses its captions as the transcript (Whisper if there are none) and keeps the frames that change; in Claude Code just ask for notes from the link. Needs a current `yt-dlp`, plus `deno` or `node` for YouTube. Respect the content's terms and copyright.
+
 ## After the recording
 Transcription starts by itself, repeated screenshots are set aside, `ara.py <words>` searches every session, `not.py <dir> --tur kart` makes Anki cards and `not.py --son 7` writes a weekly review.
 

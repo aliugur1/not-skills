@@ -25,6 +25,7 @@ def load(name):
 
 
 dok, notes = load("dok"), load("not")
+link = load("indir")
 search, frames = load("ara"), load("ayikla")
 
 
@@ -151,6 +152,28 @@ class NotesTest(Folder):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("kart", result.stderr)
         self.assertEqual(output.read_text(encoding="utf-8"), "Soru;Cevap\n")
+
+
+class LinkTest(unittest.TestCase):
+    def test_captions_in_the_spoken_language_hand_written_first(self):
+        auto = {"tr": [], "en": [], "en-orig": []}
+        info = {"language": "en", "subtitles": {"tr": [], "en-GB": []}, "automatic_captions": auto}
+        self.assertEqual(link.pick_captions(info), ("en-GB", "--write-subs"))
+        info["subtitles"] = {"tr": []}
+        self.assertEqual(link.pick_captions(info), ("en-orig", "--write-auto-subs"))
+        self.assertIsNone(link.pick_captions({"language": "en", "automatic_captions": {"tr": []}}))
+        unknown = {"subtitles": {"de": [], "en": []}}
+        self.assertIsNone(link.pick_captions(unknown))
+        self.assertEqual(link.pick_captions(unknown, "en"), ("en", "--write-subs"))
+
+    def test_captions_become_transcript_lines(self):
+        captions = {"events": [{"tStartMs": 0}, {"tStartMs": 3723000, "segs": [{"utf8": "bir\n"}, {"utf8": "iki"}]},
+                               {"tStartMs": 3724000, "segs": [{"utf8": "\n"}]}]}
+        self.assertEqual(link.transcript_of(captions), "[01:02:03] bir iki\n")
+
+    def test_session_name_cannot_leave_the_root(self):
+        name = link.session_name({"title": "../../Ders 1: giriş?", "id": "a/../b"}, "2026-01-01")
+        self.assertEqual(name, "2026-01-01-Ders-1-giriş-ab")
 
 
 class EchoTest(Folder):
