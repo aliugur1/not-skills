@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## Yayımlanmadı
+- Kullanıcının kendi notu (`benim-notum*`) ders ve toplantı notuna katılıyor.
+
 ## 0.2.0
 - Wayland'da `grim`, `spectacle` veya `gnome-screenshot` ile ekran görüntüsü (`ekran-yakala.sh`).
 - Kayıt başlarken tüm ekran alındığı açıkça uyarılıyor.

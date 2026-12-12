@@ -18,6 +18,7 @@ Betikler `ders-kayit` skill'indedir: `~/.claude/skills/ders-kayit/scripts/`. `in
 2. Kayıt bitince otomatik dökümün tamamlanmasını bekle. Manuel döküm gerekiyorsa `scripts/dok.py ~/dersler/<klasör>/kayit-*.wav --dil <kayıt-dili>` çalıştır. Yanındaki `mikrofon-*.wav` kendiliğinden birleştirilir ve satırlar `BEN:` (mikrofon) ve `KARSI:` (sistem sesi) diye işaretlenir.
 
 ## Not (`not.md`, istenen dilde)
+- Kullanıcının kendi notu (sohbette yazdığı, dosya ya da fotoğraf) varsa oturum klasörüne `benim-notum*` olarak koy, her maddesini "(kendi notum)" diye nota kat; dökümle çelişirse ikisini de yaz
 - Başlık, tarih, süre, 3-5 satır özet
 - **Kararlar** (zaman damgalı)
 - **Yapılacaklar**: kim, ne, ne zaman; söylenmediyse "belirtilmedi". `BEN:` satırlarından kullanıcının üstlendikleri ayrı listede

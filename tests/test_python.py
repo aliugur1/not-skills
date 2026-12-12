@@ -113,6 +113,24 @@ class NotesTest(Folder):
         self.write("kayit-1.dokum.txt", "[00:00:01] a\n")
         self.assertEqual(notes.read_transcripts(self.dir), "[00:00:01] a\n")
 
+    def test_own_notes_are_read_from_text_files_only(self):
+        self.assertEqual(notes.own_notes(self.dir), "")
+        self.write("benim-notum.md", "sinavda cikacak\n")
+        self.write("benim-notum-2.jpg", "x")
+        self.assertEqual(notes.own_notes(self.dir), "\n## KULLANICI NOTLARI (benim-notum.md)\nsinavda cikacak\n\n")
+
+    def test_long_own_notes_keep_their_header_in_every_piece(self):
+        self.write("benim-notum.TXT", "bir\n" * 30)
+        pieces = notes.split_material("[00:00:01] a\n" + notes.own_notes(self.dir), 60)
+        self.assertEqual(pieces[0], "[00:00:01] a\n")
+        self.assertTrue(all(p.startswith(notes.OWN_HEADER) for p in pieces[1:]))
+        self.assertEqual(sum(p.count("bir\n") for p in pieces), 30)
+
+    def test_own_notes_in_another_encoding_name_the_file(self):
+        (self.dir / "benim-notum.txt").write_bytes("şğ".encode("cp1254"))
+        with self.assertRaisesRegex(SystemExit, "benim-notum.txt"):
+            notes.own_notes(self.dir)
+
     def test_split_keeps_lines_whole(self):
         text = "aaaa\nbbbb\ncccc\n"
         chunks = notes.split_lines(text, 10)

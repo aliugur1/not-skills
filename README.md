@@ -34,6 +34,10 @@ Online ders, eğitim, webinar veya toplantı sırasında **bilgisayardan çıkan
 
 GNOME dışındaki masaüstlerinde `ac-kapat.sh` ve `isaretle.sh` betiklerini kendi kısayoluna bağla.
 
+## Kendi notunu ekle
+
+Derste kendin de not tuttuysan ders klasörüne `benim-notum.md` (ya da `.txt`) olarak koy; not çıkarılırken her maddesi "kendi notum" diye işaretlenip katılır, dökümle çelişen yer iki haliyle yazılır. Claude Code içinde "notuma ekle: ..." demen veya el yazısı fotoğrafı / PDF vermen de yeter; fotoğraf ve PDF'i `not.py` okumaz, yalnızca ajan okur.
+
 ## Ders bitince ve sonrasında
 
 - Kaydı durdurunca döküm kendiliğinden başlar, bitince bildirim gelir (`--dokme` kapatır, dil kendiliğinden algılanır, `--dil en` ile sabitleyebilirsin).
