@@ -20,6 +20,9 @@ Agent skills for [Claude Code](https://claude.com/claude-code) (notes can also b
 
 `kaydet.sh <name> --sure 60` stops by itself after 60 minutes, so an autoplayed next video is not recorded. Without it (the shortcut included) recording runs until you stop it.
 
+## Your own notes
+Put what you wrote yourself in the session folder as `benim-notum.md` (or `.txt`): every point is added to the notes and marked as yours, and disagreements with the transcript are shown both ways. In Claude Code you can also just type it or hand over a photo or PDF (`not.py` reads text files only).
+
 ## After the recording
 Transcription starts by itself, repeated screenshots are set aside, `ara.py <words>` searches every session, `not.py <dir> --tur kart` makes Anki cards and `not.py --son 7` writes a weekly review.
 
