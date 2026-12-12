@@ -249,7 +249,7 @@ class FramesTest(Folder):
     @unittest.skipUnless(shutil.which("ffmpeg"), "FFmpeg required")
     def test_area_ignores_changes_outside_it(self):
         paths = [self.dir / "a.jpg", self.dir / "b.jpg"]
-        for path, box in zip(paths, ("black", "white")):
+        for path, box in zip(paths, ("black", "white"), strict=True):
             subprocess.run(
                 ["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", "color=blue:size=320x240",
                  "-vf", f"drawbox=x=0:y=0:w=100:h=100:color={box}:t=fill", "-frames:v", "1", path],
