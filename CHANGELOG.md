@@ -2,6 +2,8 @@
 
 ## Yayımlanmadı
 
+## 0.3.0
+
 - `kirp.py`: ekran görüntülerini slayta kırpar ve nottaki bağlantıları günceller.
 - `pdf.py`: Markdown notu A4 PDF'e çevirir (yeni bağımlılık: `markdown`).
 - README: "Bir ders günü" anlatımı.
