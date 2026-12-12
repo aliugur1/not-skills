@@ -29,6 +29,26 @@ Put what you wrote yourself in the session folder as `benim-notum.md` (or `.txt`
 ## After the recording
 Transcription starts by itself, repeated screenshots are set aside, `ara.py <words>` searches every session, `not.py <dir> --tur kart` makes Anki cards and `not.py --son 7` writes a weekly review.
 
+## Tried on a real class
+
+On 12 December 2026 an online class in Turkish (Zoom in the browser) was recorded from start to end and turned into notes.
+
+| Measure | Value |
+|---|---|
+| Recording length | 277 minutes (4 h 37 min) |
+| Screenshots | 1635 taken (one every 10 s), 730 left after removing repeats |
+| Transcript | faster-whisper `large-v3-turbo` on an RTX 4050 Laptop (6 GB); about 8 minutes, 6248 lines |
+| Notes | about 6700 words with 11 images cropped to the slide |
+
+**AI tokens** (Claude Code, `claude-sonnet-5-5`; the transcript is made locally and costs no tokens):
+
+| Work | Output | New input | Read from cache |
+|---|---|---|---|
+| Running the recording and writing the notes | about 71k | about 278k | about 9.6M |
+| Developing the skill during the class (separate) | about 11k | about 23k | about 1.2M |
+
+Totals come from the session log. The first row also holds the status questions, the interim note and a first draft that was too short. "Read from cache" is the long conversation being re-read at every step; a fresh session would read far less. Background plugins are not counted.
+
 ## Install
 ```bash
 git clone https://github.com/aliugur1/not-skills.git

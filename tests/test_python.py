@@ -26,6 +26,7 @@ def load(name):
 
 dok, notes = load("dok"), load("not")
 link = load("indir")
+live = load("canli")
 search, frames = load("ara"), load("ayikla")
 
 
@@ -176,6 +177,32 @@ class LinkTest(unittest.TestCase):
         self.assertEqual(name, "2026-01-01-Ders-1-giriş-ab")
 
 
+class LiveTest(unittest.TestCase):
+    def test_finds_only_a_running_recording(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self.assertIsNone(live.active(root))
+            recorder = subprocess.Popen(["bash", "-c", "sleep 30; :", "kaydet.sh"])
+            try:
+                (root / ".aktif").write_text(f"/x/2026-veri yapilari\n101010\n0\n{recorder.pid}\n")
+                self.assertEqual(live.active(root), (Path("/x/2026-veri yapilari"), "101010"))
+            finally:
+                recorder.kill()
+                recorder.wait()
+            self.assertIsNone(live.active(root))
+
+    def test_marks_move_to_the_piece_clock(self):
+        self.assertEqual(live.shift_marks("5\teski\n70\tonemli\n200\tsonra\n", 60, 100), "10\tonemli\n")
+
+    def test_holds_back_the_last_line(self):
+        lines, resume = live.take("[00:00:05] bir\n[00:01:00] yarim\n", 3600, 3700)
+        self.assertEqual((lines, resume), (["[01:00:05] bir"], 3660))
+
+    def test_single_or_no_line_moves_to_the_end(self):
+        self.assertEqual(live.take("[00:00:00] tek\n", 10, 40), (["[00:00:10] tek"], 40))
+        self.assertEqual(live.take("", 10, 40), ([], 40))
+
+
 class EchoTest(Folder):
     def test_keeps_speech_that_could_be_echo(self):
         others = self.write("kayit-1.wav")
@@ -218,6 +245,21 @@ class FramesTest(Folder):
         )
         subprocess.run([SCRIPTS / "kareler.sh", video, frames_dir], check=True)
         self.assertTrue((frames_dir / "kare-00000.jpg").is_file())
+
+    @unittest.skipUnless(shutil.which("ffmpeg"), "FFmpeg required")
+    def test_area_ignores_changes_outside_it(self):
+        paths = [self.dir / "a.jpg", self.dir / "b.jpg"]
+        for path, box in zip(paths, ("black", "white")):
+            subprocess.run(
+                ["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", "color=blue:size=320x240",
+                 "-vf", f"drawbox=x=0:y=0:w=100:h=100:color={box}:t=fill", "-frames:v", "1", path],
+                check=True,
+            )
+        whole, area = (
+            frames.similar(*(frames.thumbnail(p, crop) for p in paths), 0.005)
+            for crop in (None, "200:240:120:0")
+        )
+        self.assertEqual((whole, area), (False, True))
 
     def test_keeps_the_last_of_each_run_of_similar_frames(self):
         blank, written, other = bytes(100), bytes(99) + b"\xff", bytes([200]) * 100

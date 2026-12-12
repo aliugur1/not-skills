@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Move screenshots that repeat the next one into an 'elenen' folder. Nothing is deleted.
 
-Usage: ayikla.py <frames-dir> [--degisim 0.005]
+Usage: ayikla.py <frames-dir> [--degisim 0.005] [--alan G:Y:X:Y]
 """
 import argparse
 import subprocess
@@ -10,10 +10,11 @@ from pathlib import Path
 SIZE = "64:36"
 
 
-def thumbnail(path):
-    """The picture as a tiny grayscale byte string, for cheap comparison."""
+def thumbnail(path, area=None):
+    """The picture (or its W:H:X:Y area) as a tiny grayscale byte string, for cheap comparison."""
+    crop = f"crop={area}," if area else ""
     command = ["ffmpeg", "-loglevel", "error", "-i", str(path),
-               "-vf", f"scale={SIZE},format=gray", "-f", "rawvideo", "-"]
+               "-vf", f"{crop}scale={SIZE},format=gray", "-f", "rawvideo", "-"]
     return subprocess.run(command, capture_output=True, check=True).stdout
 
 
@@ -33,9 +34,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("--degisim", type=float, default=0.005)
+    parser.add_argument("--alan", help="compare only this part (ffmpeg crop W:H:X:Y), e.g. the slide without cameras and chat")
     args = parser.parse_args()
     frames = sorted(args.folder.glob("kare-*.jpg"))
-    drop = redundant(frames, thumbnail, args.degisim)
+    drop = redundant(frames, lambda path: thumbnail(path, args.alan), args.degisim)
     if drop:
         (args.folder / "elenen").mkdir(exist_ok=True)
     for path in drop:
