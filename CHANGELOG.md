@@ -2,6 +2,9 @@
 
 ## Yayımlanmadı
 
+- `kirp.py`: ekran görüntülerini slayta kırpar ve nottaki bağlantıları günceller.
+- `pdf.py`: Markdown notu A4 PDF'e çevirir (yeni bağımlılık: `markdown`).
+- README: "Bir ders günü" anlatımı.
 - `ders-kayit`: not yazıldıktan sonra onay alıp ekran görüntülerini ve ses kaydını siler.
 - `ders-kayit`: nottaki ekran görüntüleri yalnızca slayta kırpılır.
 - `canli.py`: kayıt sürerken yeni gelen sesi yazıya döker; ders bitmeden ara not alınabilir.

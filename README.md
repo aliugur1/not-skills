@@ -8,7 +8,21 @@
 
 Online ders, eğitim, webinar veya toplantı sırasında **bilgisayardan çıkan sesi ve ekranı kaydeden**, konuşmayı **yerelde Whisper ile yazıya döken** ve **ekran görüntülü, zaman damgalı ders notu** ile **kareli defter görünümlü PDF** çıkaran [Claude Code](https://claude.com/claude-code) skill'leri; not çıkarma Codex, Gemini ve yerel Ollama modelleriyle de yapılabilir. Türkçe, İngilizce, İspanyolca, Almanca, Rusça, Çince ve Japonca için dil seçeneği var. Zoom, Microsoft Teams ve Google Meet görüşmeleri için ayrı bir toplantı notu özelliği içerir.
 
-**Erken sürüm.** Tek bir bilgisayarda denendi; en uzun deneme 65 dakikalık bir video dersi.
+**Erken sürüm.** Tek bir Linux bilgisayarında denendi; en uzun deneme 277 dakikalık çevrim içi bir ders.
+
+## Bir ders günü
+
+Ders dört buçuk saat sürecek. Hoca hızlı konuşuyor, slaytlar akıp gidiyor, sen ise hem dinlemeye hem yazmaya çalışıyorsun. Bir noktada ikisinden biri kaybediyor.
+
+Bunun yerine Claude Code'a **"dersi kaydet"** diyorsun. Bilgisayardan çıkan ses kaydedilmeye başlıyor, ekran değiştikçe fotoğraflanıyor. Sen yalnızca dinliyorsun.
+
+Hoca "bu çok önemli" dediğinde `Super+Shift+I` tuşuna basıyorsun; o an notun en başına yazılacak. Bir ara dalıp gidiyorsun ve **"şu ana kadar ne anlatıldı?"** diye soruyorsun: kayıt durmadan, son kısım yazıya dökülüp özetleniyor.
+
+Ders bitiyor. Ses kendi bilgisayarında, Whisper ile yazıya dökülüyor. Ardından Claude dökümü baştan sona okuyup notu çıkarıyor: konu konu anlatım, örnekler, sorular, ödevler; aralarında yalnızca slayta kırpılmış görüntüler. Not kısa geldiyse "daha ayrıntılı yaz" demen yeterli.
+
+Son olarak Claude soruyor: **"Ses kaydını ve görüntüleri sileyim mi?"** Sen onaylamadan hiçbir şey silinmiyor.
+
+Bu akış 12 Aralık 2026'da gerçek bir derste yaşandı: 277 dakika kayıt, 8 dakikada döküm ([ölçümler](#gerçek-bir-derste-denendi)). İlk not fazla kısa çıktı, görüntülerde de tarayıcı çubuğu ve kamera kutuları vardı. "Ayrıntılı yaz" ve "yalnızca slayta kırp" kuralları o günden kaldı.
 
 ## Ne yapar?
 
@@ -16,6 +30,7 @@ Online ders, eğitim, webinar veya toplantı sırasında **bilgisayardan çıkan
 |---|---|
 | **Kaydet** | Hoparlörden çıkan ses; ekran yalnızca değiştiğinde fotoğraflanır |
 | **Yazıya dök** | `[00:04:11] ...` biçiminde zaman damgalı döküm, ses bilgisayardan çıkmadan |
+| **Ara not** | Kayıt sürerken "ne anlatıldı?" sorusuna yalnızca yeni kısmı dökerek cevap |
 | **Not çıkar** | Önemli yerler, konu konu ayrıntılı not, kendini sına soruları |
 | **Araştır** | Ayrı dosyada internet kaynakları; derste söylenenle karışmaz |
 | **Defter yap** | Tahta / slayt görüntülü A4 PDF |
@@ -34,6 +49,24 @@ Online ders, eğitim, webinar veya toplantı sırasında **bilgisayardan çıkan
 
 GNOME dışındaki masaüstlerinde `ac-kapat.sh` ve `isaretle.sh` betiklerini kendi kısayoluna bağla.
 
+## Ders sürerken ara not
+
+```bash
+~/.claude/skills/ders-kayit/scripts/canli.py --dil tr
+```
+
+Son çağrıdan beri gelen sesi yazıya döker ve basar; kayıt etkilenmez. Claude Code içinde "şu ana kadar ne anlatıldı" demen yeterli.
+
+## PDF ve slayt kırpma
+
+```bash
+cd ~/.claude/skills/ders-kayit/scripts
+./kirp.py 790:580:292:257 ~/dersler/<ders>/kareler-*/kare-00643.jpg   # yalnızca slayt kalır, not güncellenir
+./pdf.py ~/dersler/<ders>                                             # not*.md -> A4 PDF
+```
+
+`kirp.py` slaydın yerini kendisi bulmaz: `G:Y:X:Y` kutusunu verirsin (Claude Code içinde Claude bir kareye bakıp seçer). `pdf.py` için Chrome veya Chromium gerekir.
+
 ## Kendi notunu ekle
 
 Derste kendin de not tuttuysan ders klasörüne `benim-notum.md` (ya da `.txt`) olarak koy; not çıkarılırken her maddesi "kendi notum" diye işaretlenip katılır, dökümle çelişen yer iki haliyle yazılır. Claude Code içinde "notuma ekle: ..." demen veya el yazısı fotoğrafı / PDF vermen de yeter; fotoğraf ve PDF'i `not.py` okumaz, yalnızca ajan okur.
@@ -50,7 +83,7 @@ Videoyu (en fazla 720p) ders klasörüne indirir, videonun altyazısı varsa dö
 
 - Kaydı durdurunca döküm kendiliğinden başlar, bitince bildirim gelir (`--dokme` kapatır, dil kendiliğinden algılanır, `--dil en` ile sabitleyebilirsin).
 - Kaydın dili ne olursa olsun not istediğin dilde çıkar: İngilizce videodan Türkçe not için "notu Türkçe çıkar" demen yeterli.
-- Birbirinin tekrarı olan ekran görüntüleri `elenen/` klasörüne ayrılır; hiçbir şey silinmez.
+- Birbirinin tekrarı olan ekran görüntüleri `elenen/` klasörüne ayrılır; bu adımda hiçbir şey silinmez. Kamera veya sohbet paneli yüzünden aynı slayt tekrar tekrar kalıyorsa `ayikla.py <kareler> --alan G:Y:X:Y` yalnızca slayt alanını karşılaştırır.
 - Toplantı dökümünde olası yankılar `[OLASI YANKI]` etiketiyle işaretlenir ve satırlar korunur.
 
 ```bash

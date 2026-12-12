@@ -27,6 +27,7 @@ def load(name):
 dok, notes = load("dok"), load("not")
 link = load("indir")
 live = load("canli")
+crop, export = load("kirp"), load("pdf")
 search, frames = load("ara"), load("ayikla")
 
 
@@ -175,6 +176,45 @@ class LinkTest(unittest.TestCase):
     def test_session_name_cannot_leave_the_root(self):
         name = link.session_name({"title": "../../Ders 1: giriş?", "id": "a/../b"}, "2026-01-01")
         self.assertEqual(name, "2026-01-01-Ders-1-giriş-ab")
+
+
+class ExportTest(Folder):
+    def test_list_under_a_paragraph_gets_a_blank_line(self):
+        self.assertEqual(export.fix_lists("Ozet:\n- a\n- b\n"), "Ozet:\n\n- a\n- b\n")
+        self.assertEqual(export.fix_lists("- a\n- b\n1. c\n"), "- a\n- b\n1. c\n")
+
+    def test_code_blocks_stay_and_nested_items_indent(self):
+        code = "```yaml\nfruits:\n- apple\n  - red\n```\n"
+        self.assertEqual(export.fix_lists(code), code)
+        self.assertEqual(export.fix_lists("- a\n  - b\n"), "- a\n    - b\n")
+
+    @unittest.skipUnless(importlib.util.find_spec("markdown"), "markdown required")
+    def test_tags_in_a_note_are_shown_not_run(self):
+        self.assertIn("&lt;textarea&gt;", export.to_html("Bkz <textarea> etiketi\n\n<script>x</script>\n").split("</p>")[0])
+        self.assertNotIn("<script>", export.to_html("<script>x</script>\n"))
+
+    def test_frames_outside_kareler_keep_their_session(self):
+        self.assertEqual(crop.session_of(Path("/s/kareler-1/elenen/kare-1.jpg")), Path("/s"))
+        self.assertEqual(crop.session_of(Path("/s/ekran-1.jpg")), Path("/s"))
+        self.assertEqual(crop.relink('![](./ekran-1.jpg "t")', Path("/s/ekran-1.jpg")), '![](slaytlar/ekran-1.jpg "t")')
+        self.assertFalse(crop.fits("200:100:500:500", 320, 240))
+
+    def test_parts_of_a_session_do_not_collide(self):
+        self.assertEqual(crop.crop_name(Path("/s/kareler/kare-1.jpg")), "kare-1.jpg")
+        self.assertEqual(crop.crop_name(Path("/s/kareler-101010/kare-1.jpg")), "101010-kare-1.jpg")
+
+    @unittest.skipUnless(shutil.which("ffmpeg"), "FFmpeg required")
+    def test_crop_writes_the_slide_and_repoints_the_note(self):
+        frame = self.dir / "kareler" / "kare-00001.jpg"
+        frame.parent.mkdir()
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", "color=blue:size=320x240",
+                        "-frames:v", "1", frame], check=True)
+        note = self.dir / "not.md"
+        note.write_text("![a](kareler/kare-00001.jpg)\n", encoding="utf-8")
+        subprocess.run([sys.executable, SCRIPTS / "kirp.py", "101:81:10:10", frame], check=True, capture_output=True)
+        self.assertEqual(note.read_text(encoding="utf-8"), "![a](slaytlar/kare-00001.jpg)\n")
+        self.assertTrue((self.dir / "slaytlar" / "kare-00001.jpg").is_file())
+        self.assertTrue(frame.is_file())
 
 
 class LiveTest(unittest.TestCase):

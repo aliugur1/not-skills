@@ -1,2 +1,3 @@
 faster-whisper==1.2.1
 av<17
+markdown>=3.9
