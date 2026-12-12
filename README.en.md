@@ -8,7 +8,21 @@
 
 Agent skills for [Claude Code](https://claude.com/claude-code) (notes can also be written with Codex, Gemini or a local Ollama model). They record what your computer plays, optionally your screen and microphone, transcribe it **on your own machine** with faster-whisper, and write timestamped notes. No bot joins your call.
 
-**Early version**, Linux only, tested on one machine (longest run: a 65-minute video lesson). Skill instructions and script messages are in Turkish.
+**Early version**, Linux only, tested on one machine (longest run: a 277-minute online class). Skill instructions and script messages are in Turkish.
+
+## A day in class
+
+The class will run four and a half hours. The teacher talks fast, the slides keep moving, and you try to listen and write at once. Sooner or later one of the two loses.
+
+Instead you tell Claude Code to **record the class**. The computer's sound is recorded and the screen is captured as it changes. You just listen.
+
+When the teacher says "this matters", you press `Super+Shift+I` and that moment goes to the top of the notes. You drift off for a while and ask **"what has been said so far?"**: without stopping the recording, the new part is transcribed and summed up.
+
+The class ends. Whisper turns the audio into text on your own computer. Claude reads all of it and writes the notes: topic by topic, with the examples, questions and homework, and screenshots cropped to the slide. If the notes are too short, ask for more detail.
+
+Finally Claude asks: **"Shall I delete the audio and the screenshots?"** Nothing is deleted until you say yes.
+
+This is how it went in a real 277-minute class on 12 December 2026 ([numbers](#tried-on-a-real-class)). The first notes were too short and the screenshots showed the browser bar and camera tiles; the "write in detail" and "crop to the slide" rules come from that day.
 
 ## Features
 - **Lectures and videos:** system audio, screenshots when the picture changes, detailed notes, web research in a separate file, study-notebook PDF
@@ -20,6 +34,12 @@ Agent skills for [Claude Code](https://claude.com/claude-code) (notes can also b
 
 `kaydet.sh <name> --sure 60` stops by itself after 60 minutes, so an autoplayed next video is not recorded. Without it (the shortcut included) recording runs until you stop it.
 
+## Interim notes during the class
+`canli.py` transcribes only the audio added since its last call, without stopping the recording; in Claude Code just ask what has been said so far.
+
+## PDF and slide crops
+`kirp.py W:H:X:Y <frames>` crops screenshots to the slide and repoints the notes (you give the box; in Claude Code, Claude picks it by looking at a frame). `pdf.py <session-dir>` turns the notes into A4 PDFs; it needs Chrome or Chromium.
+
 ## Your own notes
 Put what you wrote yourself in the session folder as `benim-notum.md` (or `.txt`): every point is added to the notes and marked as yours, and disagreements with the transcript are shown both ways. In Claude Code you can also just type it or hand over a photo or PDF (`not.py` reads text files only).
 
@@ -27,7 +47,7 @@ Put what you wrote yourself in the session folder as `benim-notum.md` (or `.txt`
 `indir.py <url>` downloads the video (720p at most) into a session folder, uses its captions as the transcript (Whisper if there are none) and keeps the frames that change; in Claude Code just ask for notes from the link. Needs a current `yt-dlp`, plus `deno` or `node` for YouTube. Respect the content's terms and copyright.
 
 ## After the recording
-Transcription starts by itself, repeated screenshots are set aside, `ara.py <words>` searches every session, `not.py <dir> --tur kart` makes Anki cards and `not.py --son 7` writes a weekly review.
+Transcription starts by itself, repeated screenshots are set aside (`ayikla.py <frames> --alan W:H:X:Y` compares only the slide), `ara.py <words>` searches every session, `not.py <dir> --tur kart` makes Anki cards and `not.py --son 7` writes a weekly review.
 
 When the notes are ready, Claude asks and only then deletes the screenshots and the audio; the notes, cropped slides and transcript stay.
 
