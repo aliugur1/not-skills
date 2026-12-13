@@ -26,7 +26,7 @@ This is how it went in a real 277-minute class on 12 December 2026 ([numbers](#t
 
 ## Features
 - **Lectures and videos:** system audio, screenshots when the picture changes, detailed notes, web research in a separate file, study-notebook PDF
-- **Meetings (optional):** Zoom, Microsoft Teams, Google Meet; `--mikrofon` adds your microphone, lines are marked `BEN:` (microphone) and `KARSI:` (system audio). Possible echoes stay in the transcript with an `[OLASI YANKI]` tag.
+- **Meetings (optional):** Zoom, Microsoft Teams, Google Meet; `--mikrofon` adds your microphone, lines are marked `BEN:` (microphone) and `KARSI:` (system audio). Possible echoes stay in the transcript with an `[OLASI YANKI]` tag. To tell the other speakers apart (optional, about 7 GB more): `uv tool install whisperx`, accept the terms of `pyannote/speaker-diarization-community-1` on Hugging Face, set `HF_TOKEN`, and use `dok.py --konusmaci` or `DERS_KAYIT_KONUSMACI=1`; lines become `KARSI K1:`, `KARSI K2:`…
 - **Languages:** `tr en es de ru zh ja` (and `auto` for transcription). `ru`, `zh`, `ja` are not yet tested with real speech
 
 ## Shortcuts

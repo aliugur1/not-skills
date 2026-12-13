@@ -15,6 +15,7 @@ Betikler `ders-kayit` skill'indedir: `~/.claude/skills/ders-kayit/scripts/`. `in
 
 ## Kayıt ve döküm
 1. Varsayılan komut `scripts/kaydet.sh <ad> --ekransiz --dil <kayıt-dili>` (arka planda). Kullanıcı kendi sesinin de kaydedilmesini istediyse `--mikrofon` ekle ve uygulama içi "sessize al" seçeneğinin bu kaydı durdurmadığını söyle. Kullanıcı ekran görüntüsü istediyse `--ekransiz` seçeneğini kaldır.
+Konuşmacıları ayırmak için (yalnızca `whisperx` kuruluysa ve `HF_TOKEN` tanımlıysa) komutun önüne `DERS_KAYIT_KONUSMACI=1` ekle; manuel dökümde `--konusmaci`. Token'ı kullanıcıdan isteme, sohbete yazdırma.
 2. Kayıt bitince otomatik dökümün tamamlanmasını bekle. Manuel döküm gerekiyorsa `scripts/dok.py ~/dersler/<klasör>/kayit-*.wav --dil <kayıt-dili>` çalıştır. Yanındaki `mikrofon-*.wav` kendiliğinden birleştirilir ve satırlar `BEN:` (mikrofon) ve `KARSI:` (sistem sesi) diye işaretlenir.
 
 ## Not (`not.md`, istenen dilde)
@@ -26,6 +27,7 @@ Betikler `ders-kayit` skill'indedir: `~/.claude/skills/ders-kayit/scripts/`. `in
 - Konu konu görüşme notları
 - Anlaşılmayan ad, sayı, terim
 
+`K1`, `K2`… (veya `KARSI K1:`) ses ayrımıdır, isim değildir; adı dökümden anlaşılırsa eşleştir, anlaşılmazsa "Konuşmacı 1" yaz. Aynı kişi iki etikete bölünebilir.
 `KARSI:` tek bir kişi değildir: konuşan adı dökümden veya ekrandan anlaşılmıyorsa uydurma.
 `[OLASI YANKI]` işaretli satırları yakındaki `KARSI:` satırlarıyla karşılaştır. Söyleyen kişi belirsizse bunu notta belirt.
 
