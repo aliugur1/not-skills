@@ -77,7 +77,9 @@ def main():
         if marks.exists():  # dok.py picks these up next to the piece
             (Path(temp) / marks.name).write_text(shift_marks(marks.read_text(encoding="utf-8"), start, end), encoding="utf-8")
         # dok.py writes its file paths to stdout; only the transcript matters here
-        subprocess.run([HERE / "dok.py", *pieces, "--dil", args.dil], check=True, stdout=subprocess.DEVNULL)
+        # Speaker labels would restart in every piece, and whisperx is too slow for a live refresh.
+        env = {k: v for k, v in os.environ.items() if k != "DERS_KAYIT_KONUSMACI"}
+        subprocess.run([HERE / "dok.py", *pieces, "--dil", args.dil], check=True, stdout=subprocess.DEVNULL, env=env)
         lines, start = take(pieces[0].with_suffix(".dokum.txt").read_text(encoding="utf-8"), start, end)
     with (folder / f"canli-{stamp}.txt").open("a", encoding="utf-8") as out:
         out.writelines(line + "\n" for line in lines)

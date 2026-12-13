@@ -2,6 +2,8 @@
 
 ## Yayımlanmadı
 
+- `dok.py --konusmaci` / `DERS_KAYIT_KONUSMACI=1`: isteğe bağlı `whisperx` ile konuşmacılar ayrılıyor (`K1`, `K2`…; toplantıda `KARSI K1:`). `whisperx` yoksa veya başarısız olursa normal döküm yazılıyor.
+
 ## 0.3.0
 
 - `kirp.py`: ekran görüntülerini slayta kırpar ve nottaki bağlantıları günceller.

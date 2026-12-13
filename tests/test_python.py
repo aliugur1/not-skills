@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -65,6 +66,51 @@ class MeetingTest(Folder):
             ["[00:00:00] KARSI: hello", "[00:00:05] BEN: hi", "[00:01:10] KARSI: bye"],
         )
         self.assertEqual(dok.without_paired_mics([others, mine]), [others])
+
+
+class SpeakerTest(Folder):
+    def test_speakers_are_numbered_in_order_of_appearance(self):
+        segments = [
+            {"start": 0, "text": " hi ", "speaker": "SPEAKER_03"},
+            {"start": 4, "text": "yo", "speaker": "SPEAKER_00"},
+            {"start": 6, "text": " ", "speaker": "SPEAKER_00"},
+            {"start": 9, "text": "again", "speaker": "SPEAKER_03"},
+            {"start": 12, "text": "who"},
+        ]
+        self.assertEqual(
+            dok.speaker_lines(segments),
+            [(0, "K1", "hi"), (4, "K2", "yo"), (9, "K1", "again"), (12, "K?", "who")],
+        )
+
+    def test_speaker_lines_after_the_audio_ends_are_dropped(self):
+        segments = [{"start": 2, "text": "real", "speaker": "A"}, {"start": 40, "text": "invented", "speaker": "A"}]
+        self.assertEqual(dok.speaker_lines(segments, duration=36), [(2, "K1", "real")])
+
+    def test_meeting_keeps_microphone_and_labels_the_others(self):
+        others = self.write("kayit-1.wav")
+        mine = self.write("mikrofon-1.wav")
+        model = FakeModel({mine.name: [(5, "hi")]})
+        speakers = [(0, "K1", "hello"), (70, "K2", "bye")]
+        out = dok.transcribe(model, others, "en", speakers)
+        self.assertEqual(
+            out.read_text(encoding="utf-8").splitlines(),
+            ["[00:00:00] KARSI K1: hello", "[00:00:05] BEN: hi", "[00:01:10] KARSI K2: bye"],
+        )
+
+    def test_single_recording_gets_speaker_labels(self):
+        audio = self.write("kayit-1.wav")
+        out = dok.transcribe(FakeModel({}), audio, "tr", [(3, "K1", "merhaba")])
+        self.assertEqual(out.read_text(encoding="utf-8"), "[00:00:03] K1: merhaba\n")
+
+    def test_missing_whisperx_falls_back_to_plain_transcript(self):
+        audio = self.write("kayit-1.wav")
+        old_path = os.environ["PATH"]
+        os.environ["PATH"] = str(self.dir)
+        try:
+            with unittest.mock.patch("sys.stderr"):
+                self.assertIsNone(dok.diarize(audio, "tr", "small"))
+        finally:
+            os.environ["PATH"] = old_path
 
 
 class MarksTest(Folder):
@@ -382,7 +428,7 @@ class CpuRetryTest(Folder):
         loaded, transcribed = [], []
         original = dok.load_model, dok.transcribe
         dok.load_model = lambda name, device, compute: loaded.append((name, device)) or "model"
-        dok.transcribe = lambda model, path, language: transcribed.append(path) or path
+        dok.transcribe = lambda model, path, language, speakers=None: transcribed.append(path) or path
         self.addCleanup(lambda: (setattr(dok, "load_model", original[0]), setattr(dok, "transcribe", original[1])))
         done = {first}
         dok.transcribe_all([first, second], "tr", "cpu", "int8", "small", done)
